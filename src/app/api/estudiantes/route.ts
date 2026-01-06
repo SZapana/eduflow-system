@@ -8,6 +8,7 @@ export async function GET() {
     const estudiantes = db.prepare(`
       SELECT 
         e.*,
+        p.dni,
         p.nombres,
         p.apellidos,
         p.numero_documento,
@@ -16,8 +17,14 @@ export async function GET() {
         p.telefono,
         p.genero,
         p.fecha_nacimiento,
+        p.direccion,
+        p.estado as estado_persona,
+        p.fecha_registro,
+        p.id_pais,
         pa_res.nombre as pais_residencia,
-        pa_ori.nombre as pais_origen
+        pa_res.nacionalidad as nacionalidad_residencia,
+        pa_ori.nombre as pais_origen,
+        pa_ori.nacionalidad as nacionalidad_origen
       FROM estudiantes e
       JOIN personas p ON e.id_persona = p.id_persona
       LEFT JOIN paises pa_res ON p.id_pais = pa_res.id_pais

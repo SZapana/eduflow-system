@@ -186,10 +186,10 @@ const conceptos = [
 ];
 
 for (const concepto of conceptos) {
-  const conceptoId = generateId('CON'); // Using CON generic prefix, might want CPR for Concepto Pago specifically if strictly following ID length. generateId handles it.
+  const conceptoId = generateId('CON');
   db.prepare(`
-    INSERT INTO conceptos_pago (id_concepto, nombre, monto_base, descripcion)
-    VALUES (?, ?, ?, 'Concepto generado automáticamente')
+    INSERT INTO conceptos_pago (id_concepto, nombre, tipo, monto_base)
+    VALUES (?, ?, 'OTROS', ?)
   `).run(conceptoId, concepto.nombre, concepto.monto_base);
   console.log(`✅ Payment concept created: ${concepto.nombre}`);
 }

@@ -1,4 +1,4 @@
-// File: D:\GitHub\SISTEMA_ACADEMICO\src\app\dashboard\personas\page.tsx
+// File: D:\GIT_LAB\sistema-academico\src\app\dashboard\personas\page.tsx
 import * as entry from '../../../../../src/app/dashboard/personas/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

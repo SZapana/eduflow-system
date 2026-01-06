@@ -29,6 +29,7 @@ const menuItems = [
     { icon: LayoutDashboard, label: 'Dashboard', href: '/dashboard' },
     { icon: Users, label: 'Personas', href: '/dashboard/personas' },
     { icon: GraduationCap, label: 'Estudiantes', href: '/dashboard/estudiantes' },
+    { icon: Users, label: 'Docentes', href: '/dashboard/docentes' },
     { icon: BookOpen, label: 'Cursos', href: '/dashboard/cursos' },
     { icon: Calendar, label: 'Horarios', href: '/dashboard/horarios' },
     { icon: CreditCard, label: 'Pagos', href: '/dashboard/pagos' },

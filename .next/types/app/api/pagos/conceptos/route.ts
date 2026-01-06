@@ -1,4 +1,4 @@
-// File: D:\GitHub\SISTEMA_ACADEMICO\src\app\api\pagos\conceptos\route.ts
+// File: D:\GIT_LAB\sistema-academico\src\app\api\pagos\conceptos\route.ts
 import * as entry from '../../../../../../src/app/api/pagos/conceptos/route.js'
 import type { NextRequest } from 'next/server.js'
 

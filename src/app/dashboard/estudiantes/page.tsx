@@ -15,6 +15,7 @@ interface Estudiante {
     estado: string;
     id_pais_origen: string | null;
     // Persona data
+    dni: string | null;
     nombres: string;
     apellidos: string;
     numero_documento: string;
@@ -24,8 +25,12 @@ interface Estudiante {
     genero: string | null;
     fecha_nacimiento: string | null;
     direccion: string | null;
+    fecha_registro: string | null;
+    id_pais: string | null;
     pais_residencia: string | null;
+    nacionalidad_residencia: string | null;
     pais_origen: string | null;
+    nacionalidad_origen: string | null;
 }
 
 interface Pais {
@@ -54,6 +59,21 @@ interface Apoderado {
     telefono: string | null;
     email: string | null;
     es_principal: number;
+}
+
+interface InfoMigratoria {
+    id_info_migratoria: string;
+    id_persona: string;
+    tipo_visa: string | null;
+    numero_visa: string | null;
+    fecha_emision_visa: string | null;
+    fecha_expiracion_visa: string | null;
+    permiso_estudio: string | null;
+    fecha_ingreso_pais: string | null;
+    institucion_procedencia: string | null;
+    pais_procedencia: string | null;
+    pais_procedencia_nombre: string | null;
+    observaciones: string | null;
 }
 
 const tiposDocumento = [
@@ -96,13 +116,14 @@ export default function EstudiantesPage() {
     const [selectedEstudiante, setSelectedEstudiante] = useState<Estudiante | null>(null);
     const [matriculas, setMatriculas] = useState<Matricula[]>([]);
     const [apoderados, setApoderados] = useState<Apoderado[]>([]);
+    const [infoMigratoria, setInfoMigratoria] = useState<InfoMigratoria | null>(null);
 
     // Form state
     const [formData, setFormData] = useState(defaultFormData);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
     const [isEditing, setIsEditing] = useState(false);
-    const [activeTab, setActiveTab] = useState<'info' | 'matriculas' | 'apoderados'>('info');
+    const [activeTab, setActiveTab] = useState<'info' | 'matriculas' | 'apoderados' | 'migracion'>('info');
 
     useEffect(() => {
         fetchEstudiantes();
@@ -147,6 +168,15 @@ export default function EstudiantesPage() {
             const apoderadosRes = await fetch(`/api/estudiantes/${id}/apoderados`);
             if (apoderadosRes.ok) {
                 setApoderados(await apoderadosRes.json());
+            }
+
+            // Fetch info migratoria
+            const migracionRes = await fetch(`/api/estudiantes/${id}/migracion`);
+            if (migracionRes.ok) {
+                const data = await migracionRes.json();
+                setInfoMigratoria(data);
+            } else {
+                setInfoMigratoria(null);
             }
         } catch (error) {
             console.error('Error fetching details:', error);
@@ -444,10 +474,10 @@ export default function EstudiantesPage() {
                                         </td>
                                         <td>
                                             <span className={`px-2 py-1 text-xs rounded-full ${estudiante.estado === 'MATRICULADO'
-                                                    ? 'bg-green-500/20 text-green-400'
-                                                    : estudiante.estado === 'RETIRADO'
-                                                        ? 'bg-red-500/20 text-red-400'
-                                                        : 'bg-blue-500/20 text-blue-400'
+                                                ? 'bg-green-500/20 text-green-400'
+                                                : estudiante.estado === 'RETIRADO'
+                                                    ? 'bg-red-500/20 text-red-400'
+                                                    : 'bg-blue-500/20 text-blue-400'
                                                 }`}>
                                                 {estudiante.estado}
                                             </span>
@@ -764,10 +794,10 @@ export default function EstudiantesPage() {
                                     <p className="text-primary font-mono">{selectedEstudiante.codigo_estudiante}</p>
                                     <div className="flex items-center gap-2 mt-2">
                                         <span className={`px-2 py-1 text-xs rounded-full ${selectedEstudiante.estado === 'MATRICULADO'
-                                                ? 'bg-green-500/20 text-green-400'
-                                                : selectedEstudiante.estado === 'RETIRADO'
-                                                    ? 'bg-red-500/20 text-red-400'
-                                                    : 'bg-blue-500/20 text-blue-400'
+                                            ? 'bg-green-500/20 text-green-400'
+                                            : selectedEstudiante.estado === 'RETIRADO'
+                                                ? 'bg-red-500/20 text-red-400'
+                                                : 'bg-blue-500/20 text-blue-400'
                                             }`}>
                                             {selectedEstudiante.estado}
                                         </span>
@@ -787,8 +817,8 @@ export default function EstudiantesPage() {
                                 <button
                                     onClick={() => setActiveTab('info')}
                                     className={`px-6 py-3 text-sm font-medium border-b-2 transition-colors ${activeTab === 'info'
-                                            ? 'border-primary text-primary'
-                                            : 'border-transparent text-muted hover:text-foreground'
+                                        ? 'border-primary text-primary'
+                                        : 'border-transparent text-muted hover:text-foreground'
                                         }`}
                                 >
                                     <User className="w-4 h-4 inline mr-2" />
@@ -797,8 +827,8 @@ export default function EstudiantesPage() {
                                 <button
                                     onClick={() => setActiveTab('matriculas')}
                                     className={`px-6 py-3 text-sm font-medium border-b-2 transition-colors ${activeTab === 'matriculas'
-                                            ? 'border-primary text-primary'
-                                            : 'border-transparent text-muted hover:text-foreground'
+                                        ? 'border-primary text-primary'
+                                        : 'border-transparent text-muted hover:text-foreground'
                                         }`}
                                 >
                                     <BookOpen className="w-4 h-4 inline mr-2" />
@@ -807,13 +837,25 @@ export default function EstudiantesPage() {
                                 <button
                                     onClick={() => setActiveTab('apoderados')}
                                     className={`px-6 py-3 text-sm font-medium border-b-2 transition-colors ${activeTab === 'apoderados'
-                                            ? 'border-primary text-primary'
-                                            : 'border-transparent text-muted hover:text-foreground'
+                                        ? 'border-primary text-primary'
+                                        : 'border-transparent text-muted hover:text-foreground'
                                         }`}
                                 >
                                     <Users className="w-4 h-4 inline mr-2" />
                                     Apoderados ({apoderados.length})
                                 </button>
+                                {selectedEstudiante.es_internacional === 1 && (
+                                    <button
+                                        onClick={() => setActiveTab('migracion')}
+                                        className={`px-6 py-3 text-sm font-medium border-b-2 transition-colors ${activeTab === 'migracion'
+                                            ? 'border-primary text-primary'
+                                            : 'border-transparent text-muted hover:text-foreground'
+                                            }`}
+                                    >
+                                        <Globe className="w-4 h-4 inline mr-2" />
+                                        Migración
+                                    </button>
+                                )}
                             </div>
                         </div>
 
@@ -917,6 +959,93 @@ export default function EstudiantesPage() {
                                                     </div>
                                                 </div>
                                             ))}
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+
+                            {activeTab === 'migracion' && selectedEstudiante.es_internacional === 1 && (
+                                <div>
+                                    {!infoMigratoria ? (
+                                        <div className="text-center py-8 text-muted">
+                                            <Globe className="w-12 h-12 mx-auto mb-2 opacity-50" />
+                                            <p>No hay información migratoria registrada</p>
+                                            <p className="text-xs mt-2">Este estudiante es internacional pero aún no tiene datos de migración.</p>
+                                        </div>
+                                    ) : (
+                                        <div className="space-y-6">
+                                            {/* Visa Info */}
+                                            <div>
+                                                <h4 className="font-semibold text-primary mb-3 flex items-center gap-2">
+                                                    <FileText className="w-4 h-4" />
+                                                    Información de Visa
+                                                </h4>
+                                                <div className="grid grid-cols-2 gap-4">
+                                                    <div className="space-y-1">
+                                                        <p className="text-xs text-muted">Tipo de Visa</p>
+                                                        <p className="font-medium">{infoMigratoria.tipo_visa || 'No especificado'}</p>
+                                                    </div>
+                                                    <div className="space-y-1">
+                                                        <p className="text-xs text-muted">Número de Visa</p>
+                                                        <p className="font-medium font-mono">{infoMigratoria.numero_visa || 'No registrado'}</p>
+                                                    </div>
+                                                    <div className="space-y-1">
+                                                        <p className="text-xs text-muted">Fecha de Emisión</p>
+                                                        <p className="font-medium">{infoMigratoria.fecha_emision_visa || 'No registrada'}</p>
+                                                    </div>
+                                                    <div className="space-y-1">
+                                                        <p className="text-xs text-muted">Fecha de Expiración</p>
+                                                        <p className={`font-medium ${infoMigratoria.fecha_expiracion_visa && new Date(infoMigratoria.fecha_expiracion_visa) < new Date() ? 'text-red-400' : ''}`}>
+                                                            {infoMigratoria.fecha_expiracion_visa || 'No registrada'}
+                                                            {infoMigratoria.fecha_expiracion_visa && new Date(infoMigratoria.fecha_expiracion_visa) < new Date() && ' (VENCIDA)'}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            {/* Study Permit */}
+                                            <div>
+                                                <h4 className="font-semibold text-primary mb-3 flex items-center gap-2">
+                                                    <GraduationCap className="w-4 h-4" />
+                                                    Permiso de Estudio
+                                                </h4>
+                                                <div className="grid grid-cols-2 gap-4">
+                                                    <div className="space-y-1">
+                                                        <p className="text-xs text-muted">Número de Permiso</p>
+                                                        <p className="font-medium font-mono">{infoMigratoria.permiso_estudio || 'No registrado'}</p>
+                                                    </div>
+                                                    <div className="space-y-1">
+                                                        <p className="text-xs text-muted">Fecha de Ingreso al País</p>
+                                                        <p className="font-medium">{infoMigratoria.fecha_ingreso_pais || 'No registrada'}</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            {/* Origin */}
+                                            <div>
+                                                <h4 className="font-semibold text-primary mb-3 flex items-center gap-2">
+                                                    <Globe className="w-4 h-4" />
+                                                    Procedencia
+                                                </h4>
+                                                <div className="grid grid-cols-2 gap-4">
+                                                    <div className="space-y-1">
+                                                        <p className="text-xs text-muted">País de Procedencia</p>
+                                                        <p className="font-medium">{infoMigratoria.pais_procedencia_nombre || infoMigratoria.pais_procedencia || 'No registrado'}</p>
+                                                    </div>
+                                                    <div className="space-y-1">
+                                                        <p className="text-xs text-muted">Institución de Procedencia</p>
+                                                        <p className="font-medium">{infoMigratoria.institucion_procedencia || 'No registrada'}</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            {/* Observations */}
+                                            {infoMigratoria.observaciones && (
+                                                <div>
+                                                    <h4 className="font-semibold text-primary mb-3">Observaciones</h4>
+                                                    <p className="text-sm p-3 rounded-lg bg-secondary/50">{infoMigratoria.observaciones}</p>
+                                                </div>
+                                            )}
                                         </div>
                                     )}
                                 </div>
