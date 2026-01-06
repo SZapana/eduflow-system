@@ -1,0 +1,16 @@
+{
+  "/page": "app/page.js",
+  "/api/paises/route": "app/api/paises/route.js",
+  "/api/personas/route": "app/api/personas/route.js",
+  "/api/estudiantes/route": "app/api/estudiantes/route.js",
+  "/api/pagos/stats/route": "app/api/pagos/stats/route.js",
+  "/api/pagos/obligaciones/route": "app/api/pagos/obligaciones/route.js",
+  "/api/pagos/conceptos/route": "app/api/pagos/conceptos/route.js",
+  "/api/estudiantes/[id]/apoderados/route": "app/api/estudiantes/[id]/apoderados/route.js",
+  "/api/estudiantes/[id]/matriculas/route": "app/api/estudiantes/[id]/matriculas/route.js",
+  "/dashboard/page": "app/dashboard/page.js",
+  "/dashboard/personas/page": "app/dashboard/personas/page.js",
+  "/dashboard/horarios/page": "app/dashboard/horarios/page.js",
+  "/dashboard/pagos/page": "app/dashboard/pagos/page.js",
+  "/dashboard/estudiantes/page": "app/dashboard/estudiantes/page.js"
+}
