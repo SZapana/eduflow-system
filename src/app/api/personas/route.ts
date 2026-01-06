@@ -18,16 +18,34 @@ interface Persona {
     fecha_registro: string;
 }
 
-// GET all personas
+// GET all personas with comprehensive details
 export async function GET() {
     try {
         const db = getDatabase();
         const personas = db.prepare(`
-      SELECT p.*, pa.nombre as pais_nombre 
-      FROM personas p 
-      LEFT JOIN paises pa ON p.id_pais = pa.id_pais
-      ORDER BY p.fecha_registro DESC
-    `).all();
+            SELECT 
+                p.*,
+                pa.nombre as pais_nombre,
+                pa.nacionalidad as nacionalidad,
+                pa.codigo_iso as pais_codigo_iso,
+                e.id_estudiante,
+                e.codigo_estudiante,
+                e.estado as estado_estudiante,
+                e.es_internacional,
+                d.id_docente,
+                d.codigo_docente,
+                d.especialidad,
+                d.estado as estado_docente,
+                a.id_apoderado,
+                a.parentesco,
+                a.ocupacion
+            FROM personas p 
+            LEFT JOIN paises pa ON p.id_pais = pa.id_pais
+            LEFT JOIN estudiantes e ON p.id_persona = e.id_persona
+            LEFT JOIN docentes d ON p.id_persona = d.id_persona
+            LEFT JOIN apoderados a ON p.id_persona = a.id_persona
+            ORDER BY p.fecha_registro DESC
+        `).all();
 
         return NextResponse.json(personas);
     } catch (error) {

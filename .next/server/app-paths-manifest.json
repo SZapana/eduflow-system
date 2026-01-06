@@ -1,21 +1,12 @@
 {
   "/page": "app/page.js",
-  "/api/auth/login/route": "app/api/auth/login/route.js",
-  "/api/dashboard/stats/route": "app/api/dashboard/stats/route.js",
   "/api/estudiantes/route": "app/api/estudiantes/route.js",
   "/api/paises/route": "app/api/paises/route.js",
-  "/api/docentes/route": "app/api/docentes/route.js",
-  "/api/areas/route": "app/api/areas/route.js",
-  "/api/grados/route": "app/api/grados/route.js",
-  "/api/cursos/route": "app/api/cursos/route.js",
-  "/api/pagos/obligaciones/route": "app/api/pagos/obligaciones/route.js",
-  "/api/pagos/stats/route": "app/api/pagos/stats/route.js",
-  "/api/pagos/conceptos/route": "app/api/pagos/conceptos/route.js",
+  "/api/personas/buscar/route": "app/api/personas/buscar/route.js",
   "/api/personas/route": "app/api/personas/route.js",
-  "/dashboard/page": "app/dashboard/page.js",
-  "/dashboard/estudiantes/page": "app/dashboard/estudiantes/page.js",
+  "/api/docentes/route": "app/api/docentes/route.js",
   "/dashboard/docentes/page": "app/dashboard/docentes/page.js",
-  "/dashboard/cursos/page": "app/dashboard/cursos/page.js",
-  "/dashboard/pagos/page": "app/dashboard/pagos/page.js",
-  "/dashboard/personas/page": "app/dashboard/personas/page.js"
+  "/dashboard/page": "app/dashboard/page.js",
+  "/dashboard/personas/page": "app/dashboard/personas/page.js",
+  "/dashboard/estudiantes/page": "app/dashboard/estudiantes/page.js"
 }

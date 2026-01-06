@@ -48,12 +48,47 @@ export async function POST(request: NextRequest) {
         const existingPersona = db.prepare(`
             SELECT id_persona FROM personas 
             WHERE tipo_documento = ? AND numero_documento = ?
-        `).get(data.tipo_documento || 'DNI', data.numero_documento);
+        `).get(data.tipo_documento || 'DNI', data.numero_documento) as { id_persona: string } | undefined;
+
+        let personaId: string;
 
         if (existingPersona) {
-            return NextResponse.json(
-                { error: 'Ya existe una persona con ese tipo y número de documento' },
-                { status: 400 }
+            // Persona ya existe - verificar si ya es docente
+            const yaEsDocente = db.prepare(`
+                SELECT id_docente FROM docentes WHERE id_persona = ?
+            `).get(existingPersona.id_persona);
+
+            if (yaEsDocente) {
+                return NextResponse.json(
+                    { error: 'Esta persona ya está registrada como docente' },
+                    { status: 400 }
+                );
+            }
+
+            // Reutilizar persona existente
+            personaId = existingPersona.id_persona;
+        } else {
+            // Crear nueva persona
+            personaId = generateId('PER');
+
+            db.prepare(`
+                INSERT INTO personas (
+                    id_persona, dni, tipo_documento, numero_documento, id_pais,
+                    apellidos, nombres, fecha_nacimiento, genero, telefono, email, direccion
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            `).run(
+                personaId,
+                data.dni || null,
+                data.tipo_documento || 'DNI',
+                data.numero_documento,
+                data.id_pais || 'PAIS-0001',
+                data.apellidos,
+                data.nombres,
+                data.fecha_nacimiento || null,
+                data.genero || null,
+                data.telefono || null,
+                data.email || null,
+                data.direccion || null
             );
         }
 
@@ -69,30 +104,7 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        // Create persona first
-        const personaId = generateId('PER');
-
-        db.prepare(`
-            INSERT INTO personas (
-                id_persona, dni, tipo_documento, numero_documento, id_pais,
-                apellidos, nombres, fecha_nacimiento, genero, telefono, email, direccion
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        `).run(
-            personaId,
-            data.dni || null,
-            data.tipo_documento || 'DNI',
-            data.numero_documento,
-            data.id_pais || 'PAIS-0001',
-            data.apellidos,
-            data.nombres,
-            data.fecha_nacimiento || null,
-            data.genero || null,
-            data.telefono || null,
-            data.email || null,
-            data.direccion || null
-        );
-
-        // Create docente
+        // Create docente with persona (new or existing)
         const docenteId = generateId('DOC');
 
         db.prepare(`

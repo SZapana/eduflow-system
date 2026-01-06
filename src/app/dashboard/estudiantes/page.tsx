@@ -3,7 +3,8 @@
 import { useState, useEffect } from 'react';
 import {
     Plus, Search, Edit, Trash2, Eye, GraduationCap, X, Save,
-    User, Globe, Calendar, FileText, Phone, Mail, Users, BookOpen
+    User, Globe, Calendar, FileText, Phone, Mail, Users, BookOpen,
+    Clock, CheckCircle, DollarSign, BarChart3, AlertTriangle, Building, Plane
 } from 'lucide-react';
 
 interface Estudiante {
@@ -59,6 +60,7 @@ interface Apoderado {
     telefono: string | null;
     email: string | null;
     es_principal: number;
+    ocupacion: string | null;
 }
 
 interface InfoMigratoria {
@@ -74,6 +76,29 @@ interface InfoMigratoria {
     pais_procedencia: string | null;
     pais_procedencia_nombre: string | null;
     observaciones: string | null;
+}
+
+interface HorarioData {
+    matricula: { seccion_codigo: string; grado_nombre: string; nivel_nombre: string; ano_escolar_nombre: string } | null;
+    horario: { dia_nombre: string; hora_inicio: string; hora_fin: string; curso_nombre: string; docente_nombres: string; docente_apellidos: string; ambiente_nombre: string; numero_hora: number }[];
+    resumen: { total_horas: number; docentes: { nombres: string; apellidos: string; curso: string }[]; cursos: { nombre: string; area: string }[] };
+}
+
+interface CalificacionesData {
+    calificaciones: { valor: number; nombre_evaluacion: string; periodo_nombre: string; fecha_evaluacion: string }[];
+    estadisticas: { total: number; promedio_general: number };
+}
+
+interface AsistenciaData {
+    asistencia: { fecha: string; estado: string; curso_nombre: string; hora_inicio: string }[];
+    estadisticas: { total: number; presente: number; tardanza: number; falta: number; justificado: number; porcentaje_asistencia: number };
+}
+
+interface PagosData {
+    obligaciones: { id_obligacion: string; concepto_nombre: string; monto_original: number; monto_pendiente: number; fecha_vencimiento: string; estado: string }[];
+    pagos: { monto: number; fecha_pago: string; metodo_pago: string; concepto_nombre: string }[];
+    estadisticas: { monto_pendiente: number; monto_vencido: number; total_pagado: number; deuda_total: number };
+    alertas: { tiene_deuda_vencida: boolean; proximos_vencimientos: number };
 }
 
 const tiposDocumento = [
@@ -103,6 +128,8 @@ const defaultFormData = {
     id_pais_origen: '',
 };
 
+type TabType = 'info' | 'matriculas' | 'apoderados' | 'horario' | 'calificaciones' | 'asistencia' | 'pagos' | 'migracion';
+
 export default function EstudiantesPage() {
     const [estudiantes, setEstudiantes] = useState<Estudiante[]>([]);
     const [paises, setPaises] = useState<Pais[]>([]);
@@ -117,13 +144,20 @@ export default function EstudiantesPage() {
     const [matriculas, setMatriculas] = useState<Matricula[]>([]);
     const [apoderados, setApoderados] = useState<Apoderado[]>([]);
     const [infoMigratoria, setInfoMigratoria] = useState<InfoMigratoria | null>(null);
+    const [horarioData, setHorarioData] = useState<HorarioData | null>(null);
+    const [calificacionesData, setCalificacionesData] = useState<CalificacionesData | null>(null);
+    const [asistenciaData, setAsistenciaData] = useState<AsistenciaData | null>(null);
+    const [pagosData, setPagosData] = useState<PagosData | null>(null);
+    const [loadingTab, setLoadingTab] = useState(false);
 
     // Form state
     const [formData, setFormData] = useState(defaultFormData);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
     const [isEditing, setIsEditing] = useState(false);
-    const [activeTab, setActiveTab] = useState<'info' | 'matriculas' | 'apoderados' | 'migracion'>('info');
+    const [activeTab, setActiveTab] = useState<TabType>('info');
+    const [buscandoPersona, setBuscandoPersona] = useState(false);
+    const [personaEncontrada, setPersonaEncontrada] = useState<string | null>(null);
 
     useEffect(() => {
         fetchEstudiantes();
@@ -156,7 +190,61 @@ export default function EstudiantesPage() {
         }
     }
 
+    async function buscarPersona() {
+        if (!formData.numero_documento) {
+            setError('Ingrese un número de documento para buscar');
+            return;
+        }
+
+        setBuscandoPersona(true);
+        setError('');
+        setPersonaEncontrada(null);
+
+        try {
+            const res = await fetch(`/api/personas/buscar?tipo=${formData.tipo_documento}&numero=${formData.numero_documento}`);
+            const data = await res.json();
+
+            if (data.found && data.persona) {
+                // Verificar si ya es estudiante
+                if (data.roles.es_estudiante) {
+                    setError('Esta persona ya está registrada como estudiante');
+                    return;
+                }
+
+                // Auto-rellenar formulario con datos de persona
+                setFormData(prev => ({
+                    ...prev,
+                    dni: data.persona.dni || '',
+                    apellidos: data.persona.apellidos,
+                    nombres: data.persona.nombres,
+                    fecha_nacimiento: data.persona.fecha_nacimiento || '',
+                    genero: data.persona.genero || '',
+                    telefono: data.persona.telefono || '',
+                    email: data.persona.email || '',
+                    direccion: data.persona.direccion || '',
+                    id_pais: data.persona.id_pais || 'PAIS-0001',
+                }));
+
+                const roles = [];
+                if (data.roles.es_docente) roles.push('Docente');
+                if (data.roles.es_apoderado) roles.push('Apoderado');
+
+                setPersonaEncontrada(
+                    `✓ Persona encontrada: ${data.persona.nombres} ${data.persona.apellidos}` +
+                    (roles.length > 0 ? ` (${roles.join(', ')})` : '')
+                );
+            } else {
+                setPersonaEncontrada('No se encontró persona con ese documento. Se creará una nueva.');
+            }
+        } catch {
+            setError('Error al buscar persona');
+        } finally {
+            setBuscandoPersona(false);
+        }
+    }
+
     async function fetchEstudianteDetails(id: string) {
+        setLoadingTab(true);
         try {
             // Fetch matriculas
             const matriculasRes = await fetch(`/api/estudiantes/${id}/matriculas`);
@@ -173,13 +261,46 @@ export default function EstudiantesPage() {
             // Fetch info migratoria
             const migracionRes = await fetch(`/api/estudiantes/${id}/migracion`);
             if (migracionRes.ok) {
-                const data = await migracionRes.json();
-                setInfoMigratoria(data);
+                setInfoMigratoria(await migracionRes.json());
             } else {
                 setInfoMigratoria(null);
             }
+
+            // Fetch horario
+            const horarioRes = await fetch(`/api/estudiantes/${id}/horario`);
+            if (horarioRes.ok) {
+                setHorarioData(await horarioRes.json());
+            } else {
+                setHorarioData(null);
+            }
+
+            // Fetch calificaciones
+            const calificacionesRes = await fetch(`/api/estudiantes/${id}/calificaciones`);
+            if (calificacionesRes.ok) {
+                setCalificacionesData(await calificacionesRes.json());
+            } else {
+                setCalificacionesData(null);
+            }
+
+            // Fetch asistencia
+            const asistenciaRes = await fetch(`/api/estudiantes/${id}/asistencia`);
+            if (asistenciaRes.ok) {
+                setAsistenciaData(await asistenciaRes.json());
+            } else {
+                setAsistenciaData(null);
+            }
+
+            // Fetch pagos
+            const pagosRes = await fetch(`/api/estudiantes/${id}/pagos`);
+            if (pagosRes.ok) {
+                setPagosData(await pagosRes.json());
+            } else {
+                setPagosData(null);
+            }
         } catch (error) {
             console.error('Error fetching details:', error);
+        } finally {
+            setLoadingTab(false);
         }
     }
 
@@ -204,6 +325,7 @@ export default function EstudiantesPage() {
         });
         setIsEditing(false);
         setError('');
+        setPersonaEncontrada(null);
         setShowModal(true);
     };
 
@@ -622,17 +744,39 @@ export default function EstudiantesPage() {
                                     </div>
                                     <div>
                                         <label className="block text-sm font-medium mb-2">Número de Documento *</label>
-                                        <input
-                                            type="text"
-                                            name="numero_documento"
-                                            value={formData.numero_documento}
-                                            onChange={handleChange}
-                                            className="input-field"
-                                            placeholder="Ingrese el número"
-                                            required
-                                        />
+                                        <div className="flex gap-2">
+                                            <input
+                                                type="text"
+                                                name="numero_documento"
+                                                value={formData.numero_documento}
+                                                onChange={handleChange}
+                                                className="input-field flex-1"
+                                                placeholder="Ingrese el número"
+                                                required
+                                            />
+                                            {!isEditing && (
+                                                <button
+                                                    type="button"
+                                                    onClick={buscarPersona}
+                                                    disabled={buscandoPersona}
+                                                    className="px-3 py-2 bg-primary/20 hover:bg-primary/30 rounded-lg transition-colors flex items-center gap-1"
+                                                    title="Buscar persona existente"
+                                                >
+                                                    {buscandoPersona ? (
+                                                        <div className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
+                                                    ) : (
+                                                        <Search className="w-4 h-4" />
+                                                    )}
+                                                </button>
+                                            )}
+                                        </div>
                                     </div>
                                 </div>
+                                {personaEncontrada && (
+                                    <div className={`mt-3 p-3 rounded-lg text-sm ${personaEncontrada.includes('✓') ? 'bg-green-500/10 text-green-400 border border-green-500/30' : 'bg-blue-500/10 text-blue-400 border border-blue-500/30'}`}>
+                                        {personaEncontrada}
+                                    </div>
+                                )}
                             </div>
 
                             {/* Datos Personales */}
@@ -812,48 +956,32 @@ export default function EstudiantesPage() {
                         </div>
 
                         {/* Tabs */}
-                        <div className="border-b border-border">
-                            <div className="flex">
-                                <button
-                                    onClick={() => setActiveTab('info')}
-                                    className={`px-6 py-3 text-sm font-medium border-b-2 transition-colors ${activeTab === 'info'
-                                        ? 'border-primary text-primary'
-                                        : 'border-transparent text-muted hover:text-foreground'
-                                        }`}
-                                >
-                                    <User className="w-4 h-4 inline mr-2" />
-                                    Información
+                        <div className="border-b border-border overflow-x-auto">
+                            <div className="flex min-w-max">
+                                <button onClick={() => setActiveTab('info')} className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${activeTab === 'info' ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-foreground'}`}>
+                                    <User className="w-4 h-4 inline mr-1" /> Info
                                 </button>
-                                <button
-                                    onClick={() => setActiveTab('matriculas')}
-                                    className={`px-6 py-3 text-sm font-medium border-b-2 transition-colors ${activeTab === 'matriculas'
-                                        ? 'border-primary text-primary'
-                                        : 'border-transparent text-muted hover:text-foreground'
-                                        }`}
-                                >
-                                    <BookOpen className="w-4 h-4 inline mr-2" />
-                                    Matrículas ({matriculas.length})
+                                <button onClick={() => setActiveTab('matriculas')} className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${activeTab === 'matriculas' ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-foreground'}`}>
+                                    <BookOpen className="w-4 h-4 inline mr-1" /> Matrículas
                                 </button>
-                                <button
-                                    onClick={() => setActiveTab('apoderados')}
-                                    className={`px-6 py-3 text-sm font-medium border-b-2 transition-colors ${activeTab === 'apoderados'
-                                        ? 'border-primary text-primary'
-                                        : 'border-transparent text-muted hover:text-foreground'
-                                        }`}
-                                >
-                                    <Users className="w-4 h-4 inline mr-2" />
-                                    Apoderados ({apoderados.length})
+                                <button onClick={() => setActiveTab('apoderados')} className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${activeTab === 'apoderados' ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-foreground'}`}>
+                                    <Users className="w-4 h-4 inline mr-1" /> Apoderados
+                                </button>
+                                <button onClick={() => setActiveTab('horario')} className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${activeTab === 'horario' ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-foreground'}`}>
+                                    <Clock className="w-4 h-4 inline mr-1" /> Horario
+                                </button>
+                                <button onClick={() => setActiveTab('calificaciones')} className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${activeTab === 'calificaciones' ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-foreground'}`}>
+                                    <BarChart3 className="w-4 h-4 inline mr-1" /> Notas
+                                </button>
+                                <button onClick={() => setActiveTab('asistencia')} className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${activeTab === 'asistencia' ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-foreground'}`}>
+                                    <CheckCircle className="w-4 h-4 inline mr-1" /> Asistencia
+                                </button>
+                                <button onClick={() => setActiveTab('pagos')} className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${activeTab === 'pagos' ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-foreground'}`}>
+                                    <DollarSign className="w-4 h-4 inline mr-1" /> Pagos
                                 </button>
                                 {selectedEstudiante.es_internacional === 1 && (
-                                    <button
-                                        onClick={() => setActiveTab('migracion')}
-                                        className={`px-6 py-3 text-sm font-medium border-b-2 transition-colors ${activeTab === 'migracion'
-                                            ? 'border-primary text-primary'
-                                            : 'border-transparent text-muted hover:text-foreground'
-                                            }`}
-                                    >
-                                        <Globe className="w-4 h-4 inline mr-2" />
-                                        Migración
+                                    <button onClick={() => setActiveTab('migracion')} className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${activeTab === 'migracion' ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-foreground'}`}>
+                                        <Plane className="w-4 h-4 inline mr-1" /> Migración
                                     </button>
                                 )}
                             </div>
@@ -959,6 +1087,191 @@ export default function EstudiantesPage() {
                                                     </div>
                                                 </div>
                                             ))}
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+
+                            {/* Tab Horario */}
+                            {activeTab === 'horario' && (
+                                <div>
+                                    {loadingTab ? (
+                                        <div className="text-center py-8"><div className="w-8 h-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin mx-auto" /></div>
+                                    ) : !horarioData?.horario?.length ? (
+                                        <div className="text-center py-8 text-muted">
+                                            <Clock className="w-12 h-12 mx-auto mb-2 opacity-50" />
+                                            <p>No hay horario configurado</p>
+                                        </div>
+                                    ) : (
+                                        <div className="space-y-4">
+                                            {horarioData.matricula && (
+                                                <div className="p-3 rounded-lg bg-primary/10 border border-primary/20">
+                                                    <p className="text-sm"><strong>Sección:</strong> {horarioData.matricula.grado_nombre} - {horarioData.matricula.seccion_codigo}</p>
+                                                    <p className="text-xs text-muted">{horarioData.matricula.nivel_nombre} · {horarioData.matricula.ano_escolar_nombre}</p>
+                                                </div>
+                                            )}
+                                            <div className="grid gap-2">
+                                                {horarioData.horario.map((h, i) => (
+                                                    <div key={i} className="p-3 rounded-lg bg-secondary/50 flex items-center justify-between">
+                                                        <div className="flex items-center gap-3">
+                                                            <div className="text-center min-w-[60px]">
+                                                                <p className="text-xs text-muted">{h.dia_nombre}</p>
+                                                                <p className="text-sm font-mono">{h.hora_inicio}</p>
+                                                            </div>
+                                                            <div>
+                                                                <p className="font-medium">{h.curso_nombre}</p>
+                                                                <p className="text-xs text-muted">{h.docente_nombres} {h.docente_apellidos}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div className="text-right text-xs text-muted">
+                                                            <Building className="w-3 h-3 inline mr-1" />{h.ambiente_nombre}
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                            {horarioData.resumen && (
+                                                <div className="pt-4 border-t border-border">
+                                                    <p className="text-sm text-muted"><strong>Docentes:</strong> {horarioData.resumen.docentes.map(d => `${d.nombres} ${d.apellidos}`).join(', ')}</p>
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+
+                            {/* Tab Calificaciones */}
+                            {activeTab === 'calificaciones' && (
+                                <div>
+                                    {loadingTab ? (
+                                        <div className="text-center py-8"><div className="w-8 h-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin mx-auto" /></div>
+                                    ) : !calificacionesData?.calificaciones?.length ? (
+                                        <div className="text-center py-8 text-muted">
+                                            <BarChart3 className="w-12 h-12 mx-auto mb-2 opacity-50" />
+                                            <p>No hay calificaciones registradas</p>
+                                        </div>
+                                    ) : (
+                                        <div className="space-y-4">
+                                            <div className="grid grid-cols-2 gap-4">
+                                                <div className="p-4 rounded-lg bg-primary/10 text-center">
+                                                    <p className="text-3xl font-bold text-primary">{calificacionesData.estadisticas.promedio_general}</p>
+                                                    <p className="text-sm text-muted">Promedio General</p>
+                                                </div>
+                                                <div className="p-4 rounded-lg bg-secondary/50 text-center">
+                                                    <p className="text-3xl font-bold">{calificacionesData.estadisticas.total}</p>
+                                                    <p className="text-sm text-muted">Total Notas</p>
+                                                </div>
+                                            </div>
+                                            <div className="space-y-2">
+                                                {calificacionesData.calificaciones.slice(0, 10).map((c, i) => (
+                                                    <div key={i} className="p-3 rounded-lg bg-secondary/50 flex items-center justify-between">
+                                                        <div>
+                                                            <p className="font-medium">{c.nombre_evaluacion}</p>
+                                                            <p className="text-xs text-muted">{c.periodo_nombre} · {c.fecha_evaluacion}</p>
+                                                        </div>
+                                                        <span className={`text-xl font-bold ${c.valor >= 14 ? 'text-green-400' : c.valor >= 11 ? 'text-yellow-400' : 'text-red-400'}`}>{c.valor}</span>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+
+                            {/* Tab Asistencia */}
+                            {activeTab === 'asistencia' && (
+                                <div>
+                                    {loadingTab ? (
+                                        <div className="text-center py-8"><div className="w-8 h-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin mx-auto" /></div>
+                                    ) : !asistenciaData ? (
+                                        <div className="text-center py-8 text-muted">
+                                            <CheckCircle className="w-12 h-12 mx-auto mb-2 opacity-50" />
+                                            <p>No hay registros de asistencia</p>
+                                        </div>
+                                    ) : (
+                                        <div className="space-y-4">
+                                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                                <div className="p-3 rounded-lg bg-green-500/10 text-center">
+                                                    <p className="text-2xl font-bold text-green-400">{asistenciaData.estadisticas.presente}</p>
+                                                    <p className="text-xs text-muted">Presente</p>
+                                                </div>
+                                                <div className="p-3 rounded-lg bg-yellow-500/10 text-center">
+                                                    <p className="text-2xl font-bold text-yellow-400">{asistenciaData.estadisticas.tardanza}</p>
+                                                    <p className="text-xs text-muted">Tardanzas</p>
+                                                </div>
+                                                <div className="p-3 rounded-lg bg-red-500/10 text-center">
+                                                    <p className="text-2xl font-bold text-red-400">{asistenciaData.estadisticas.falta}</p>
+                                                    <p className="text-xs text-muted">Faltas</p>
+                                                </div>
+                                                <div className="p-3 rounded-lg bg-blue-500/10 text-center">
+                                                    <p className="text-2xl font-bold text-blue-400">{asistenciaData.estadisticas.porcentaje_asistencia}%</p>
+                                                    <p className="text-xs text-muted">Asistencia</p>
+                                                </div>
+                                            </div>
+                                            {asistenciaData.asistencia.length > 0 && (
+                                                <div className="space-y-2">
+                                                    <h4 className="text-sm font-semibold text-muted">Últimos registros</h4>
+                                                    {asistenciaData.asistencia.slice(0, 5).map((a, i) => (
+                                                        <div key={i} className="p-2 rounded-lg bg-secondary/50 flex items-center justify-between text-sm">
+                                                            <span>{a.fecha} - {a.curso_nombre}</span>
+                                                            <span className={`px-2 py-0.5 rounded text-xs ${a.estado === 'PRESENTE' ? 'bg-green-500/20 text-green-400' : a.estado === 'TARDANZA' ? 'bg-yellow-500/20 text-yellow-400' : 'bg-red-500/20 text-red-400'}`}>{a.estado}</span>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+
+                            {/* Tab Pagos */}
+                            {activeTab === 'pagos' && (
+                                <div>
+                                    {loadingTab ? (
+                                        <div className="text-center py-8"><div className="w-8 h-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin mx-auto" /></div>
+                                    ) : !pagosData ? (
+                                        <div className="text-center py-8 text-muted">
+                                            <DollarSign className="w-12 h-12 mx-auto mb-2 opacity-50" />
+                                            <p>No hay información de pagos</p>
+                                        </div>
+                                    ) : (
+                                        <div className="space-y-4">
+                                            {pagosData.alertas.tiene_deuda_vencida && (
+                                                <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 flex items-center gap-2">
+                                                    <AlertTriangle className="w-5 h-5 text-red-400" />
+                                                    <p className="text-sm text-red-400">Tiene deuda vencida por S/ {pagosData.estadisticas.monto_vencido.toFixed(2)}</p>
+                                                </div>
+                                            )}
+                                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                                <div className="p-3 rounded-lg bg-red-500/10 text-center">
+                                                    <p className="text-xl font-bold text-red-400">S/ {pagosData.estadisticas.deuda_total.toFixed(2)}</p>
+                                                    <p className="text-xs text-muted">Deuda Total</p>
+                                                </div>
+                                                <div className="p-3 rounded-lg bg-yellow-500/10 text-center">
+                                                    <p className="text-xl font-bold text-yellow-400">S/ {pagosData.estadisticas.monto_pendiente.toFixed(2)}</p>
+                                                    <p className="text-xs text-muted">Pendiente</p>
+                                                </div>
+                                                <div className="p-3 rounded-lg bg-green-500/10 text-center">
+                                                    <p className="text-xl font-bold text-green-400">S/ {pagosData.estadisticas.total_pagado.toFixed(2)}</p>
+                                                    <p className="text-xs text-muted">Pagado</p>
+                                                </div>
+                                            </div>
+                                            {pagosData.obligaciones.length > 0 && (
+                                                <div className="space-y-2">
+                                                    <h4 className="text-sm font-semibold text-muted">Obligaciones</h4>
+                                                    {pagosData.obligaciones.slice(0, 5).map((o) => (
+                                                        <div key={o.id_obligacion} className="p-3 rounded-lg bg-secondary/50 flex items-center justify-between">
+                                                            <div>
+                                                                <p className="font-medium">{o.concepto_nombre}</p>
+                                                                <p className="text-xs text-muted">Vence: {o.fecha_vencimiento}</p>
+                                                            </div>
+                                                            <div className="text-right">
+                                                                <p className="font-bold">S/ {o.monto_pendiente.toFixed(2)}</p>
+                                                                <span className={`px-2 py-0.5 rounded text-xs ${o.estado === 'PAGADO' ? 'bg-green-500/20 text-green-400' : o.estado === 'VENCIDO' ? 'bg-red-500/20 text-red-400' : 'bg-yellow-500/20 text-yellow-400'}`}>{o.estado}</span>
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
                                         </div>
                                     )}
                                 </div>
