@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import {
     Settings, Users, Calendar, Shield, Database,
-    Plus, Search, Edit, Lock, Power, Save, X, Download
+    Plus, Search, Edit, Lock, Power, Save, X, Download, Link as LinkIcon
 } from 'lucide-react';
 
 interface Usuario {
@@ -87,8 +87,8 @@ function TabButton({ active, onClick, icon, label }: any) {
         <button
             onClick={onClick}
             className={`px-4 py-3 flex items-center gap-2 border-b-2 transition-colors ${active
-                    ? 'border-primary text-primary font-medium'
-                    : 'border-transparent text-muted hover:text-foreground'
+                ? 'border-primary text-primary font-medium'
+                : 'border-transparent text-muted hover:text-foreground'
                 }`}
         >
             {icon}
@@ -103,6 +103,11 @@ function UsuariosTab() {
     const [loading, setLoading] = useState(true);
     const [showModal, setShowModal] = useState(false);
     const [newUser, setNewUser] = useState({ username: '', password: '', id_persona: '', id_rol: '' });
+    const [personaSearch, setPersonaSearch] = useState('');
+    const [searchResults, setSearchResults] = useState<any[]>([]);
+    const [selectedPersona, setSelectedPersona] = useState<any>(null);
+    const [showLinkModal, setShowLinkModal] = useState(false);
+    const [linkingUser, setLinkingUser] = useState<any>(null);
 
     useEffect(() => {
         fetchUsuarios();
@@ -134,10 +139,162 @@ function UsuariosTab() {
             <div className="flex justify-between items-center">
                 <h3 className="text-lg font-semibold">Administración de Usuarios</h3>
                 {/* Simplified for demo: no create user modal implemented here to save context space, assume seed data or future impl */}
-                <button className="btn-primary flex items-center gap-2 opacity-50 cursor-not-allowed" title="Próximamente">
+                <button
+                    onClick={() => setShowModal(true)}
+                    className="btn-primary flex items-center gap-2"
+                >
                     <Plus className="w-4 h-4" /> Nuevo Usuario
                 </button>
             </div>
+
+            {showModal && (
+                <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+                    <div className="glass-card w-full max-w-md animate-fadeIn">
+                        <div className="flex justify-between items-center p-4 border-b border-border">
+                            <h3 className="font-bold text-lg">Nuevo Usuario</h3>
+                            <button onClick={() => setShowModal(false)} className="text-muted hover:text-foreground">
+                                <X className="w-5 h-5" />
+                            </button>
+                        </div>
+                        <form onSubmit={(e) => {
+                            e.preventDefault();
+                            if (!newUser.username || !newUser.password || !newUser.id_rol) {
+                                alert('Completa los campos requeridos');
+                                return;
+                            }
+                            fetch('/api/usuarios', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify(newUser)
+                            })
+                                .then(async res => {
+                                    if (res.ok) {
+                                        setShowModal(false);
+                                        setNewUser({ username: '', password: '', id_persona: '', id_rol: '' });
+                                        fetchUsuarios();
+                                    } else {
+                                        const err = await res.json();
+                                        alert(err.error || 'Error al crear usuario');
+                                    }
+                                })
+                                .catch(() => alert('Error de conexión'));
+                        }} className="p-4 space-y-4">
+                            <div>
+                                <label className="block text-sm font-medium mb-1">Usuario *</label>
+                                <input
+                                    className="input-field w-full"
+                                    value={newUser.username}
+                                    onChange={e => setNewUser({ ...newUser, username: e.target.value })}
+                                    placeholder="ej. jdoe"
+                                    required
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium mb-1">Contraseña *</label>
+                                <input
+                                    type="password"
+                                    className="input-field w-full"
+                                    value={newUser.password}
+                                    onChange={e => setNewUser({ ...newUser, password: e.target.value })}
+                                    placeholder="******"
+                                    required
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium mb-1">Rol *</label>
+                                <select
+                                    className="input-field w-full"
+                                    value={newUser.id_rol}
+                                    onChange={e => setNewUser({ ...newUser, id_rol: e.target.value })}
+                                    required
+                                >
+                                    <option value="">Seleccionar rol...</option>
+                                    <option value="ROL-0001">Administrador</option>
+                                    <option value="ROL-0002">Director</option>
+                                    <option value="ROL-0003">Docente</option>
+                                    <option value="ROL-0004">Secretaria</option>
+                                    <option value="ROL-0006">Estudiante</option>
+                                </select>
+                            </div>
+
+                            {/* Persona Search */}
+                            <div>
+                                <label className="block text-sm font-medium mb-1">Vincular Persona (Opcional)</label>
+                                {selectedPersona ? (
+                                    <div className="flex items-center justify-between p-2 bg-primary/10 rounded-lg border border-primary/20">
+                                        <div>
+                                            <p className="font-bold text-sm">{selectedPersona.nombres} {selectedPersona.apellidos}</p>
+                                            <p className="text-xs text-muted">{selectedPersona.tipo_vinculo} - {selectedPersona.numero_documento}</p>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setSelectedPersona(null);
+                                                setNewUser({ ...newUser, id_persona: '' });
+                                                setPersonaSearch('');
+                                            }}
+                                            className="text-muted hover:text-red-400"
+                                        >
+                                            <X className="w-4 h-4" />
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <div className="relative">
+                                        <div className="relative">
+                                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
+                                            <input
+                                                className="input-field w-full pl-9"
+                                                placeholder="Buscar por nombre o DNI..."
+                                                value={personaSearch}
+                                                onChange={(e) => {
+                                                    const val = e.target.value;
+                                                    setPersonaSearch(val);
+                                                    if (val.length > 2) {
+                                                        fetch(`/api/personas/buscar?query=${val}`)
+                                                            .then(res => res.json())
+                                                            .then(setSearchResults)
+                                                            .catch(console.error);
+                                                    } else {
+                                                        setSearchResults([]);
+                                                    }
+                                                }}
+                                            />
+                                        </div>
+                                        {searchResults.length > 0 && (
+                                            <div className="absolute top-full left-0 right-0 bg-background border border-border mt-1 rounded-lg shadow-xl z-50 max-h-48 overflow-y-auto">
+                                                {searchResults.map(p => (
+                                                    <button
+                                                        key={p.id_persona}
+                                                        type="button"
+                                                        className="w-full text-left p-2 hover:bg-secondary text-sm flex justify-between items-center border-b border-border/50 last:border-0"
+                                                        onClick={() => {
+                                                            setSelectedPersona(p);
+                                                            setNewUser({ ...newUser, id_persona: p.id_persona });
+                                                            setSearchResults([]);
+                                                        }}
+                                                    >
+                                                        <span>{p.nombres} {p.apellidos}</span>
+                                                        <span className="text-xs text-muted bg-secondary px-2 py-0.5 rounded">{p.tipo_vinculo}</span>
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="flex justify-end gap-2 pt-2">
+                                <button type="button" onClick={() => setShowModal(false)} className="px-4 py-2 hover:bg-secondary rounded-lg">
+                                    Cancelar
+                                </button>
+                                <button type="submit" className="btn-primary">
+                                    Crear Usuario
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
 
             <div className="glass-card overflow-hidden">
                 <table className="w-full">
@@ -170,12 +327,132 @@ function UsuariosTab() {
                                     >
                                         <Power className="w-4 h-4" />
                                     </button>
+                                    {!u.persona_nombre || u.persona_nombre === 'Sin vincular' ? (
+                                        <button
+                                            onClick={() => {
+                                                setLinkingUser(u);
+                                                setSelectedPersona(null);
+                                                setPersonaSearch('');
+                                                setShowLinkModal(true);
+                                            }}
+                                            className="p-2 hover:bg-secondary rounded-lg text-muted hover:text-blue-400"
+                                            title="Vincular Persona"
+                                        >
+                                            <LinkIcon className="w-4 h-4" />
+                                        </button>
+                                    ) : null}
                                 </td>
                             </tr>
                         ))}
                     </tbody>
                 </table>
             </div>
+            {/* Link Persona Modal */}
+            {showLinkModal && linkingUser && (
+                <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+                    <div className="glass-card w-full max-w-md animate-fadeIn">
+                        <div className="flex justify-between items-center p-4 border-b border-border">
+                            <h3 className="font-bold text-lg">Vincular Persona a {linkingUser.username}</h3>
+                            <button onClick={() => setShowLinkModal(false)} className="text-muted hover:text-foreground">
+                                <X className="w-5 h-5" />
+                            </button>
+                        </div>
+                        <div className="p-4 space-y-4">
+                            <p className="text-sm text-muted">Busca y selecciona una persona para vincular a este usuario.</p>
+                            {/* Persona Search Logic (Reused) */}
+                            <div>
+                                {selectedPersona ? (
+                                    <div className="flex items-center justify-between p-2 bg-primary/10 rounded-lg border border-primary/20">
+                                        <div>
+                                            <p className="font-bold text-sm">{selectedPersona.nombres} {selectedPersona.apellidos}</p>
+                                            <p className="text-xs text-muted">{selectedPersona.tipo_vinculo} - {selectedPersona.numero_documento}</p>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setSelectedPersona(null);
+                                                setPersonaSearch('');
+                                            }}
+                                            className="text-muted hover:text-red-400"
+                                        >
+                                            <X className="w-4 h-4" />
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <div className="relative">
+                                        <div className="relative">
+                                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
+                                            <input
+                                                className="input-field w-full pl-9"
+                                                placeholder="Buscar por nombre o DNI..."
+                                                value={personaSearch}
+                                                onChange={(e) => {
+                                                    const val = e.target.value;
+                                                    setPersonaSearch(val);
+                                                    if (val.length > 2) {
+                                                        fetch(`/api/personas/buscar?query=${val}`)
+                                                            .then(res => res.json())
+                                                            .then(setSearchResults)
+                                                            .catch(console.error);
+                                                    } else {
+                                                        setSearchResults([]);
+                                                    }
+                                                }}
+                                            />
+                                        </div>
+                                        {searchResults.length > 0 && (
+                                            <div className="absolute top-full left-0 right-0 bg-background border border-border mt-1 rounded-lg shadow-xl z-50 max-h-48 overflow-y-auto">
+                                                {searchResults.map(p => (
+                                                    <button
+                                                        key={p.id_persona}
+                                                        type="button"
+                                                        className="w-full text-left p-2 hover:bg-secondary text-sm flex justify-between items-center border-b border-border/50 last:border-0"
+                                                        onClick={() => {
+                                                            setSelectedPersona(p);
+                                                            setSearchResults([]);
+                                                        }}
+                                                    >
+                                                        <span>{p.nombres} {p.apellidos}</span>
+                                                        <span className="text-xs text-muted bg-secondary px-2 py-0.5 rounded">{p.tipo_vinculo}</span>
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="flex justify-end gap-2 pt-4">
+                                <button onClick={() => setShowLinkModal(false)} className="px-4 py-2 hover:bg-secondary rounded-lg">
+                                    Cancelar
+                                </button>
+                                <button
+                                    onClick={() => {
+                                        if (!selectedPersona) return;
+                                        fetch(`/api/usuarios/${linkingUser.id_usuario}`, {
+                                            method: 'PATCH',
+                                            headers: { 'Content-Type': 'application/json' },
+                                            body: JSON.stringify({ id_persona: selectedPersona.id_persona })
+                                        })
+                                            .then(res => {
+                                                if (res.ok) {
+                                                    setShowLinkModal(false);
+                                                    fetchUsuarios();
+                                                } else {
+                                                    alert('Error al vincular');
+                                                }
+                                            });
+                                    }}
+                                    className="btn-primary"
+                                    disabled={!selectedPersona}
+                                >
+                                    Guardar Vinculación
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

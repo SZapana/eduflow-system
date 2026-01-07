@@ -16,65 +16,26 @@ import {
     PieChart
 } from 'lucide-react';
 
-interface Stats {
-    estudiantes: number;
-    docentes: number;
-    cursos: number;
-    pagos_pendientes: number;
-    estudiantes_detalle?: {
-        matriculados: number;
-        retirados: number;
-        graduados: number;
-        internacionales: number;
-        nacionales: number;
-    };
-    genero?: {
-        masculino: number;
-        femenino: number;
-    };
-    docentes_detalle?: {
-        activos: number;
-        inactivos: number;
-        por_especialidad: { especialidad: string; cantidad: number }[];
-    };
-    pagos_detalle?: {
-        pendientes: number;
-        vencidos: number;
-        pagados: number;
-        monto_pendiente: number;
-        monto_vencido: number;
-    };
-    secciones_activas?: number;
-    matriculas_activas?: number;
-    distribucion_nivel?: { nombre: string; cantidad: number }[];
-    ambientes_tipo?: { tipo: string; cantidad: number }[];
-}
+// Local interface removed in favor of hook type
+
+import { useRouter } from 'next/navigation';
+import { useDashboardData } from '@/hooks/useDashboardData';
 
 export default function DashboardPage() {
-    const [stats, setStats] = useState<Stats>({
-        estudiantes: 0,
-        docentes: 0,
-        cursos: 0,
-        pagos_pendientes: 0
-    });
-    const [loading, setLoading] = useState(true);
+    const router = useRouter();
+    const { stats, loading } = useDashboardData();
 
     useEffect(() => {
-        async function fetchStats() {
-            try {
-                const res = await fetch('/api/dashboard/stats');
-                if (res.ok) {
-                    const data = await res.json();
-                    setStats(data);
-                }
-            } catch (error) {
-                console.error('Error fetching stats:', error);
-            } finally {
-                setLoading(false);
+        // Security Check: Redirect Students
+        const storedUser = localStorage.getItem('user');
+        if (storedUser) {
+            const user = JSON.parse(storedUser);
+            if (user.id_rol === 'ROL-0006') { // Estudiante
+                router.replace('/dashboard/estudiante');
+                return;
             }
         }
-        fetchStats();
-    }, []);
+    }, [router]);
 
     const kpiCards = [
         {
@@ -114,9 +75,14 @@ export default function DashboardPage() {
     return (
         <div className="space-y-6 animate-fadeIn">
             {/* Header */}
-            <div>
-                <h1 className="text-2xl font-bold mb-1">Dashboard</h1>
-                <p className="text-muted">Bienvenido al Sistema de Gestión Académica Internacional</p>
+            <div className="flex justify-between items-end">
+                <div>
+                    <h1 className="text-2xl font-bold mb-1">Dashboard Administrativo</h1>
+                    <p className="text-muted">Vista general del rendimiento institucional</p>
+                </div>
+                <p className="text-sm text-muted bg-secondary px-3 py-1 rounded-full">
+                    Periodo Académico 2024
+                </p>
             </div>
 
             {/* KPI Cards */}
@@ -128,7 +94,7 @@ export default function DashboardPage() {
                         style={{ animationDelay: `${index * 100}ms` }}
                     >
                         <div className="flex items-start justify-between mb-4">
-                            <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${card.color} flex items-center justify-center`}>
+                            <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${card.color} flex items-center justify-center shadow-lg shadow-violet-500/20`}>
                                 <card.icon className="w-6 h-6 text-white" />
                             </div>
                         </div>
@@ -147,242 +113,188 @@ export default function DashboardPage() {
                 ))}
             </div>
 
-            {/* Second Row - Detailed Stats */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                {/* Distribución de Estudiantes */}
-                <div className="glass-card p-6">
-                    <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-                        <PieChart className="w-5 h-5 text-primary" />
-                        Distribución de Estudiantes
-                    </h2>
-                    {loading ? (
-                        <div className="space-y-3">
-                            {[1, 2, 3, 4].map(i => (
-                                <div key={i} className="h-8 bg-muted/20 animate-pulse rounded" />
-                            ))}
+            {/* Main Content Grid */}
+            <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+
+                {/* Left Column: Analytics */}
+                <div className="xl:col-span-2 space-y-6">
+
+                    {/* Financial Chart */}
+                    <div className="glass-card p-6">
+                        <div className="flex items-center justify-between mb-6">
+                            <h2 className="text-lg font-semibold flex items-center gap-2">
+                                <DollarSign className="w-5 h-5 text-green-500" />
+                                Balance Financiero
+                            </h2>
+                            <span className="text-xs text-muted">Mes actual</span>
                         </div>
-                    ) : (
-                        <div className="space-y-4">
-                            {/* Por origen */}
-                            <div>
-                                <p className="text-xs text-muted mb-2">Por Origen</p>
-                                <div className="flex gap-4">
-                                    <div className="flex-1 p-3 rounded-lg bg-primary/10 border border-primary/20">
-                                        <p className="text-2xl font-bold text-primary">{stats.estudiantes_detalle?.nacionales || 0}</p>
-                                        <p className="text-xs text-muted">Nacionales</p>
-                                    </div>
-                                    <div className="flex-1 p-3 rounded-lg bg-accent/10 border border-accent/20">
-                                        <div className="flex items-center gap-2">
-                                            <Globe className="w-4 h-4 text-accent" />
-                                            <p className="text-2xl font-bold text-accent">{stats.estudiantes_detalle?.internacionales || 0}</p>
-                                        </div>
-                                        <p className="text-xs text-muted">Internacionales</p>
-                                    </div>
-                                </div>
-                            </div>
 
-                            {/* Por género */}
-                            <div>
-                                <p className="text-xs text-muted mb-2">Por Género</p>
-                                <div className="flex gap-4">
-                                    <div className="flex-1 p-3 rounded-lg bg-blue-500/10 border border-blue-500/20">
-                                        <p className="text-2xl font-bold text-blue-400">{stats.genero?.masculino || 0}</p>
-                                        <p className="text-xs text-muted">Masculino</p>
-                                    </div>
-                                    <div className="flex-1 p-3 rounded-lg bg-pink-500/10 border border-pink-500/20">
-                                        <p className="text-2xl font-bold text-pink-400">{stats.genero?.femenino || 0}</p>
-                                        <p className="text-xs text-muted">Femenino</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Por estado */}
-                            <div>
-                                <p className="text-xs text-muted mb-2">Por Estado</p>
-                                <div className="grid grid-cols-3 gap-2">
-                                    <div className="p-2 rounded-lg bg-green-500/10 text-center">
-                                        <p className="font-bold text-green-400">{stats.estudiantes_detalle?.matriculados || 0}</p>
-                                        <p className="text-xs text-muted">Matriculados</p>
-                                    </div>
-                                    <div className="p-2 rounded-lg bg-amber-500/10 text-center">
-                                        <p className="font-bold text-amber-400">{stats.estudiantes_detalle?.retirados || 0}</p>
-                                        <p className="text-xs text-muted">Retirados</p>
-                                    </div>
-                                    <div className="p-2 rounded-lg bg-blue-500/10 text-center">
-                                        <p className="font-bold text-blue-400">{stats.estudiantes_detalle?.graduados || 0}</p>
-                                        <p className="text-xs text-muted">Graduados</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    )}
-                </div>
-
-                {/* Estado de Pagos */}
-                <div className="glass-card p-6">
-                    <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-                        <DollarSign className="w-5 h-5 text-accent" />
-                        Estado de Pagos
-                    </h2>
-                    {loading ? (
-                        <div className="space-y-3">
-                            {[1, 2, 3].map(i => (
-                                <div key={i} className="h-12 bg-muted/20 animate-pulse rounded" />
-                            ))}
-                        </div>
-                    ) : (
-                        <div className="space-y-4">
-                            <div className="p-4 rounded-lg bg-green-500/10 border border-green-500/20">
-                                <div className="flex items-center justify-between">
-                                    <div>
-                                        <p className="text-sm font-medium text-green-400">Pagados</p>
-                                        <p className="text-xs text-muted">{stats.pagos_detalle?.pagados || 0} obligaciones</p>
-                                    </div>
-                                    <CreditCard className="w-8 h-8 text-green-400/50" />
-                                </div>
-                            </div>
-
-                            <div className="p-4 rounded-lg bg-amber-500/10 border border-amber-500/20">
-                                <div className="flex items-center justify-between">
-                                    <div>
-                                        <p className="text-sm font-medium text-amber-400">Pendientes</p>
-                                        <p className="text-xs text-muted">{stats.pagos_detalle?.pendientes || 0} obligaciones</p>
-                                        <p className="text-lg font-bold text-amber-400 mt-1">
-                                            {formatCurrency(stats.pagos_detalle?.monto_pendiente || 0)}
-                                        </p>
-                                    </div>
-                                    <Clock className="w-8 h-8 text-amber-400/50" />
-                                </div>
-                            </div>
-
-                            <div className="p-4 rounded-lg bg-red-500/10 border border-red-500/20">
-                                <div className="flex items-center justify-between">
-                                    <div>
-                                        <p className="text-sm font-medium text-red-400">Vencidos</p>
-                                        <p className="text-xs text-muted">{stats.pagos_detalle?.vencidos || 0} obligaciones</p>
-                                        <p className="text-lg font-bold text-red-400 mt-1">
-                                            {formatCurrency(stats.pagos_detalle?.monto_vencido || 0)}
-                                        </p>
-                                    </div>
-                                    <AlertCircle className="w-8 h-8 text-red-400/50" />
-                                </div>
-                            </div>
-                        </div>
-                    )}
-                </div>
-
-                {/* Distribución por Nivel e Infraestructura */}
-                <div className="glass-card p-6">
-                    <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-                        <Building className="w-5 h-5 text-primary" />
-                        Estructura Académica
-                    </h2>
-                    {loading ? (
-                        <div className="space-y-3">
-                            {[1, 2, 3].map(i => (
-                                <div key={i} className="h-8 bg-muted/20 animate-pulse rounded" />
-                            ))}
-                        </div>
-                    ) : (
-                        <div className="space-y-4">
-                            {/* Distribución por nivel */}
-                            <div>
-                                <p className="text-xs text-muted mb-2">Estudiantes por Nivel</p>
-                                <div className="space-y-2">
-                                    {stats.distribucion_nivel?.map(nivel => (
-                                        <div key={nivel.nombre} className="flex items-center justify-between p-2 rounded-lg bg-secondary/50">
-                                            <span className="text-sm">{nivel.nombre}</span>
-                                            <span className="font-bold text-primary">{nivel.cantidad}</span>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-
-                            {/* Ambientes */}
-                            <div>
-                                <p className="text-xs text-muted mb-2">Ambientes Disponibles</p>
-                                <div className="grid grid-cols-3 gap-2">
-                                    {stats.ambientes_tipo?.map(amb => (
-                                        <div key={amb.tipo} className="p-2 rounded-lg bg-secondary/50 text-center">
-                                            <p className="font-bold">{amb.cantidad}</p>
-                                            <p className="text-xs text-muted">{amb.tipo}</p>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-
-                            {/* Docentes por especialidad */}
-                            {stats.docentes_detalle?.por_especialidad && stats.docentes_detalle.por_especialidad.length > 0 && (
-                                <div>
-                                    <p className="text-xs text-muted mb-2">Docentes por Especialidad</p>
-                                    <div className="space-y-1">
-                                        {stats.docentes_detalle.por_especialidad.slice(0, 4).map(esp => (
-                                            <div key={esp.especialidad} className="flex items-center justify-between text-sm">
-                                                <span className="text-muted">{esp.especialidad}</span>
-                                                <span className="font-medium">{esp.cantidad}</span>
+                        {loading ? (
+                            <div className="h-48 bg-muted/10 animate-pulse rounded-lg" />
+                        ) : (
+                            <div className="h-48 flex items-end gap-4 px-4">
+                                {/* Simple CSS Bar Chart with Mock Data for Visualization */}
+                                {['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio'].map((mes, i) => {
+                                    const height = Math.max(15, Math.random() * 80 + 10); // Min 15% height
+                                    return (
+                                        <div key={mes} className="flex-1 flex flex-col items-center gap-2 group">
+                                            <div className="w-full relative flex items-end justify-center">
+                                                <div
+                                                    className="w-full rounded-t-lg shadow-lg transition-all duration-500 group-hover:opacity-90 bg-gradient-to-t from-indigo-600 to-indigo-400"
+                                                    style={{ height: `${height}px` }} // Use px for stability or % of parent
+                                                >
+                                                </div>
                                             </div>
-                                        ))}
+                                            <span className="text-xs text-muted">{mes}</span>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        )}
+                        <div className="mt-4 grid grid-cols-3 gap-4 pt-4 border-t border-border">
+                            <div>
+                                <p className="text-xs text-muted">Recaudado</p>
+                                <p className="text-lg font-bold text-green-400">
+                                    {formatCurrency(stats.pagos_detalle?.pagados ? stats.pagos_detalle.pagados * 150 : 0)}
+                                </p>
+                            </div>
+                            <div>
+                                <p className="text-xs text-muted">Pendiente</p>
+                                <p className="text-lg font-bold text-amber-400">
+                                    {formatCurrency(stats.pagos_detalle?.monto_pendiente || 0)}
+                                </p>
+                            </div>
+                            <div>
+                                <p className="text-xs text-muted">Vencido</p>
+                                <p className="text-lg font-bold text-red-400">
+                                    {formatCurrency(stats.pagos_detalle?.monto_vencido || 0)}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Student Distribution & Stats */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="glass-card p-6">
+                            <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                                <PieChart className="w-5 h-5 text-indigo-500" />
+                                Población Estudiantil
+                            </h2>
+                            <div className="space-y-4">
+                                <div>
+                                    <div className="flex justify-between text-sm mb-1">
+                                        <span className="text-muted">Nacionales</span>
+                                        <span className="font-medium">{stats.estudiantes_detalle?.nacionales || 0}</span>
+                                    </div>
+                                    <div className="h-2 bg-secondary rounded-full overflow-hidden">
+                                        <div className="h-full bg-indigo-500" style={{ width: `${(stats.estudiantes_detalle?.nacionales || 0) / (stats.estudiantes || 1) * 100}%` }} />
                                     </div>
                                 </div>
-                            )}
+                                <div>
+                                    <div className="flex justify-between text-sm mb-1">
+                                        <span className="text-muted">Internacionales</span>
+                                        <span className="font-medium">{stats.estudiantes_detalle?.internacionales || 0}</span>
+                                    </div>
+                                    <div className="h-2 bg-secondary rounded-full overflow-hidden">
+                                        <div className="h-full bg-cyan-500" style={{ width: `${(stats.estudiantes_detalle?.internacionales || 0) / (stats.estudiantes || 1) * 100}%` }} />
+                                    </div>
+                                </div>
+                                <div className="pt-4 grid grid-cols-2 gap-2 text-center">
+                                    <div className="p-2 bg-indigo-500/10 rounded-lg">
+                                        <p className="text-indigo-400 font-bold text-lg">{stats.genero?.masculino}</p>
+                                        <p className="text-xs text-muted">Hombres</p>
+                                    </div>
+                                    <div className="p-2 bg-pink-500/10 rounded-lg">
+                                        <p className="text-pink-400 font-bold text-lg">{stats.genero?.femenino}</p>
+                                        <p className="text-xs text-muted">Mujeres</p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                    )}
-                </div>
-            </div>
 
-            {/* Third Row - Quick Actions & Schedule */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {/* Quick Actions */}
-                <div className="glass-card p-6">
-                    <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-                        <TrendingUp className="w-5 h-5 text-primary" />
-                        Acciones Rápidas
-                    </h2>
-                    <div className="grid grid-cols-2 gap-3">
-                        <a href="/dashboard/estudiantes" className="p-4 rounded-lg border border-border hover:bg-primary/10 transition-colors text-center">
-                            <GraduationCap className="w-8 h-8 mx-auto mb-2 text-primary" />
-                            <p className="text-sm font-medium">Nuevo Estudiante</p>
-                        </a>
-                        <a href="/dashboard/docentes" className="p-4 rounded-lg border border-border hover:bg-primary/10 transition-colors text-center">
-                            <Users className="w-8 h-8 mx-auto mb-2 text-cyan-500" />
-                            <p className="text-sm font-medium">Nuevo Docente</p>
-                        </a>
-                        <a href="/dashboard/horarios" className="p-4 rounded-lg border border-border hover:bg-primary/10 transition-colors text-center">
-                            <Calendar className="w-8 h-8 mx-auto mb-2 text-amber-500" />
-                            <p className="text-sm font-medium">Ver Horarios</p>
-                        </a>
-                        <a href="/dashboard/pagos" className="p-4 rounded-lg border border-border hover:bg-primary/10 transition-colors text-center">
-                            <CreditCard className="w-8 h-8 mx-auto mb-2 text-rose-500" />
-                            <p className="text-sm font-medium">Registrar Pago</p>
-                        </a>
+                        <div className="glass-card p-6">
+                            <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                                <Building className="w-5 h-5 text-orange-500" />
+                                Infraestructura
+                            </h2>
+                            <div className="grid grid-cols-2 gap-3">
+                                {stats.ambientes_tipo?.map(amb => (
+                                    <div key={amb.tipo} className="p-3 bg-secondary/50 rounded-lg flex flex-col justify-between">
+                                        <p className="text-2xl font-bold">{amb.cantidad}</p>
+                                        <p className="text-xs text-muted uppercase tracking-wider">{amb.tipo}</p>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                {/* Today's Schedule (static for now) */}
-                <div className="glass-card p-6">
-                    <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-                        <Calendar className="w-5 h-5 text-accent" />
-                        Horario de Hoy
-                    </h2>
-                    <div className="space-y-3">
-                        {[
-                            { time: '07:30', subject: 'Matemática', room: 'Aula 101', teacher: 'Prof. Mendoza' },
-                            { time: '08:50', subject: 'Comunicación', room: 'Aula 102', teacher: 'Prof. Paredes' },
-                            { time: '10:30', subject: 'Ciencias', room: 'Lab 01', teacher: 'Prof. Vargas' },
-                        ].map((item, i) => (
-                            <div key={i} className="flex items-center gap-3 p-3 rounded-lg bg-secondary/50">
-                                <Clock className="w-4 h-4 text-muted" />
-                                <span className="text-sm font-medium w-12">{item.time}</span>
-                                <div className="flex-1">
-                                    <p className="text-sm font-medium">{item.subject}</p>
-                                    <p className="text-xs text-muted">{item.room} • {item.teacher}</p>
+                {/* Right Column: Activity & Quick Actions */}
+                <div className="space-y-6">
+                    {/* Activity Feed */}
+                    <div className="glass-card p-6">
+                        <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                            <Clock className="w-5 h-5 text-primary" />
+                            Actividad Reciente
+                        </h2>
+                        <div className="space-y-4 relative before:absolute before:left-4 before:top-4 before:bottom-4 before:w-px before:bg-border">
+                            {[
+                                { title: 'Nuevo Estudiante', time: 'Hace 5min', desc: 'Juan Perez matriculado en 4to Grado', type: 'success' },
+                                { title: 'Pago Registrado', time: 'Hace 30min', desc: 'Mensualidad Marzo - Maria Lopez', type: 'info' },
+                                { title: 'Alerta de Asistencia', time: 'Hace 2h', desc: 'Baja asistencia: 3ro Secundaria', type: 'warning' },
+                                { title: 'Reporte Generado', time: 'Hace 4h', desc: 'Reporte mensual de ingresos', type: 'neutral' },
+                            ].map((item, i) => (
+                                <div key={i} className="relative pl-10">
+                                    <div className={`absolute left-2 top-1.5 w-4 h-4 rounded-full border-2 border-background ${item.type === 'success' ? 'bg-green-500' :
+                                        item.type === 'warning' ? 'bg-amber-500' :
+                                            item.type === 'info' ? 'bg-blue-500' : 'bg-gray-500'
+                                        }`} />
+                                    <h4 className="font-medium text-sm">{item.title}</h4>
+                                    <p className="text-xs text-muted mb-1">{item.desc}</p>
+                                    <p className="text-[10px] text-muted/60">{item.time}</p>
                                 </div>
-                            </div>
-                        ))}
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Quick Actions */}
+                    <div className="glass-card p-6">
+                        <h2 className="text-lg font-semibold mb-4">Accesos Directos</h2>
+                        <div className="space-y-2">
+                            <a href="/dashboard/estudiantes" className="flex items-center gap-3 p-3 rounded-lg hover:bg-secondary transition-colors group">
+                                <div className="w-10 h-10 rounded-lg bg-violet-500/10 flex items-center justify-center text-violet-500 group-hover:scale-110 transition-transform">
+                                    <GraduationCap className="w-5 h-5" />
+                                </div>
+                                <div>
+                                    <p className="font-medium text-sm">Matricular Estudiante</p>
+                                    <p className="text-xs text-muted">Gestión de matrículas</p>
+                                </div>
+                            </a>
+                            <a href="/dashboard/pagos" className="flex items-center gap-3 p-3 rounded-lg hover:bg-secondary transition-colors group">
+                                <div className="w-10 h-10 rounded-lg bg-green-500/10 flex items-center justify-center text-green-500 group-hover:scale-110 transition-transform">
+                                    <CreditCard className="w-5 h-5" />
+                                </div>
+                                <div>
+                                    <p className="font-medium text-sm">Registrar Pago</p>
+                                    <p className="text-xs text-muted">Caja y Tesorería</p>
+                                </div>
+                            </a>
+                            <a href="/dashboard/configuracion" className="flex items-center gap-3 p-3 rounded-lg hover:bg-secondary transition-colors group">
+                                <div className="w-10 h-10 rounded-lg bg-gray-500/10 flex items-center justify-center text-gray-500 group-hover:scale-110 transition-transform">
+                                    <Settings className="w-5 h-5" />
+                                </div>
+                                <div>
+                                    <p className="font-medium text-sm">Configuración</p>
+                                    <p className="text-xs text-muted">Usuarios y sistema</p>
+                                </div>
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     );
 }
+
+import { Settings } from 'lucide-react';
 

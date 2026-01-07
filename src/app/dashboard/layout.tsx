@@ -25,20 +25,6 @@ interface User {
     nivel_acceso: number;
 }
 
-const menuItems = [
-    { icon: LayoutDashboard, label: 'Dashboard', href: '/dashboard' },
-    { icon: Users, label: 'Personas', href: '/dashboard/personas' },
-    { icon: GraduationCap, label: 'Estudiantes', href: '/dashboard/estudiantes' },
-    { icon: BookOpen, label: 'Gestor Académico', href: '/dashboard/gestor' },
-    { icon: Users, label: 'Docentes', href: '/dashboard/docentes' },
-    { icon: BookOpen, label: 'Matrículas', href: '/dashboard/matriculas' },
-    { icon: BookOpen, label: 'Cursos', href: '/dashboard/cursos' },
-    { icon: Calendar, label: 'Horarios', href: '/dashboard/horarios' },
-    { icon: Calendar, label: 'Asistencias', href: '/dashboard/asistencias' },
-    { icon: CreditCard, label: 'Pagos', href: '/dashboard/pagos' },
-    { icon: Settings, label: 'Configuración', href: '/dashboard/configuracion' },
-];
-
 export default function DashboardLayout({
     children,
 }: {
@@ -62,6 +48,42 @@ export default function DashboardLayout({
         localStorage.removeItem('user');
         router.push('/');
     };
+
+    // Menu Logic
+    const allMenuItems = [
+        // Admin / Director / Secretary items
+        { icon: LayoutDashboard, label: 'Dashboard', href: '/dashboard', roles: ['ADMIN', 'DIRECTOR', 'SECRETARIA'] },
+        { icon: Users, label: 'Personas', href: '/dashboard/personas', roles: ['ADMIN', 'DIRECTOR', 'SECRETARIA'] },
+        { icon: GraduationCap, label: 'Estudiantes', href: '/dashboard/estudiantes', roles: ['ADMIN', 'DIRECTOR', 'SECRETARIA'] },
+        { icon: BookOpen, label: 'Gestor Académico', href: '/dashboard/gestor', roles: ['ADMIN', 'DIRECTOR'] },
+        { icon: Users, label: 'Docentes', href: '/dashboard/docentes', roles: ['ADMIN', 'DIRECTOR', 'SECRETARIA'] },
+        { icon: BookOpen, label: 'Matrículas', href: '/dashboard/matriculas', roles: ['ADMIN', 'SECRETARIA'] },
+        { icon: BookOpen, label: 'Cursos', href: '/dashboard/cursos', roles: ['ADMIN', 'DIRECTOR'] },
+        { icon: Calendar, label: 'Horarios', href: '/dashboard/horarios', roles: ['ADMIN', 'DIRECTOR', 'SECRETARIA', 'DOCENTE'] },
+        { icon: Calendar, label: 'Asistencias', href: '/dashboard/asistencias', roles: ['ADMIN', 'DOCENTE'] },
+        { icon: CreditCard, label: 'Pagos', href: '/dashboard/pagos', roles: ['ADMIN', 'SECRETARIA'] },
+        { icon: Settings, label: 'Configuración', href: '/dashboard/configuracion', roles: ['ADMIN'] },
+
+        // Student items
+        { icon: LayoutDashboard, label: 'Mi Panel', href: '/dashboard/estudiante', roles: ['ESTUDIANTE'] },
+        // { icon: Calendar, label: 'Mi Horario', href: '/dashboard/estudiante/horario', roles: ['ESTUDIANTE'] },
+    ];
+
+    const getRoleName = (level: number) => {
+        if (level >= 100) return 'ADMIN';
+        if (level >= 90) return 'DIRECTOR';
+        if (level >= 80) return 'DOCENTE';
+        if (level >= 70) return 'SECRETARIA';
+        if (level === 40) return 'ESTUDIANTE';
+        return 'GUEST';
+    };
+
+    const userRole = user ? getRoleName(user.nivel_acceso) : 'GUEST';
+
+    const filteredMenu = allMenuItems.filter(item => {
+        if (!item.roles) return true;
+        return item.roles.includes(userRole);
+    });
 
     if (!user) {
         return (
@@ -106,7 +128,7 @@ export default function DashboardLayout({
 
                 {/* Navigation */}
                 <nav className="flex-1 py-4 overflow-y-auto">
-                    {menuItems.map((item) => (
+                    {filteredMenu.map((item) => (
                         <Link
                             key={item.href}
                             href={item.href}

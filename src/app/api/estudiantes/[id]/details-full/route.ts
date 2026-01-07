@@ -61,7 +61,7 @@ export async function GET(
         // --- 4. Horario ---
         let horarioData = null;
         // 4.1. Get active matricula for this student
-        // Use the ACTIVE one from the list we just fetched if possible, or query it again to be safe/simple
+        // Relaxed check: Just look for ACTIVA matricula, independent of School Year status strictly being 'EN_CURSO'
         const matriculaActiva = db.prepare(`
             SELECT m.id_matricula, s.id_seccion, s.codigo as seccion_codigo,
                    g.nombre as grado_nombre, n.nombre as nivel_nombre, 
@@ -71,13 +71,17 @@ export async function GET(
             JOIN grados g ON s.id_grado = g.id_grado
             JOIN niveles_educativos n ON g.id_nivel = n.id_nivel
             JOIN anos_escolares ae ON s.id_ano_escolar = ae.id_ano_escolar
-            WHERE m.id_estudiante = ? AND m.estado = 'ACTIVA' AND ae.estado = 'EN_CURSO'
+            WHERE m.id_estudiante = ? AND m.estado = 'ACTIVA'
         `).get(id) as any;
 
         if (matriculaActiva) {
+            // Find ANY schedule for this section/year, preferring ACTIVO, then fallback to any.
+            // Since we can't easily do complicated preference in one get(), we'll just get the 'best' one.
             const horarioBase = db.prepare(`
                 SELECT id_horario_base FROM horarios_base 
-                WHERE id_seccion = ? AND id_ano_escolar = ? AND estado = 'ACTIVO'
+                WHERE id_seccion = ? AND id_ano_escolar = ?
+                ORDER BY CASE WHEN estado = 'ACTIVO' THEN 1 ELSE 2 END, id_horario_base DESC
+                LIMIT 1
             `).get(matriculaActiva.id_seccion, matriculaActiva.id_ano_escolar) as { id_horario_base: string } | undefined;
 
             if (horarioBase) {
@@ -89,27 +93,30 @@ export async function GET(
                         h.hora_fin,
                         h.numero_hora,
                         c.nombre as curso_nombre,
-                        p.nombres as docente_nombres,
-                        p.apellidos as docente_apellidos,
-                        amb.nombre as ambiente_nombre
+                        COALESCE(p.nombres, 'Sin') as docente_nombres,
+                        COALESCE(p.apellidos, 'Docente') as docente_apellidos,
+                        COALESCE(amb.nombre, 'Sin Aula') as ambiente_nombre
                     FROM detalle_horario dh
                     JOIN dias_semana d ON dh.id_dia = d.id_dia
                     JOIN horas_academicas h ON dh.id_hora = h.id_hora
                     JOIN cursos c ON dh.id_curso = c.id_curso
-                    JOIN docentes doc ON dh.id_docente = doc.id_docente
-                    JOIN personas p ON doc.id_persona = p.id_persona
-                    JOIN ambientes amb ON dh.id_ambiente = amb.id_ambiente
+                    LEFT JOIN docentes doc ON dh.id_docente = doc.id_docente
+                    LEFT JOIN personas p ON doc.id_persona = p.id_persona
+                    LEFT JOIN ambientes amb ON dh.id_ambiente = amb.id_ambiente
                     WHERE dh.id_horario_base = ?
                     ORDER BY d.orden, h.hora_inicio
                 `).all(horarioBase.id_horario_base);
 
                 const docentes = db.prepare(`
-                    SELECT DISTINCT p.nombres, p.apellidos, c.nombre as curso
+                    SELECT DISTINCT 
+                        COALESCE(p.nombres, 'Sin Docente') as nombres, 
+                        COALESCE(p.apellidos, '') as apellidos, 
+                        c.nombre as curso
                     FROM detalle_horario dh
-                    JOIN docentes doc ON dh.id_docente = doc.id_docente
-                    JOIN personas p ON doc.id_persona = p.id_persona
+                    LEFT JOIN docentes doc ON dh.id_docente = doc.id_docente
+                    LEFT JOIN personas p ON doc.id_persona = p.id_persona
                     JOIN cursos c ON dh.id_curso = c.id_curso
-                    WHERE dh.id_horario_base = ?
+                    WHERE dh.id_horario_base = ? AND p.nombres IS NOT NULL
                 `).all(horarioBase.id_horario_base);
 
                 horarioData = {

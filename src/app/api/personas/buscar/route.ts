@@ -2,20 +2,44 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getDatabase } from '@/lib/db';
 
 // GET buscar persona por documento
+// GET buscar persona por documento o nombre
 export async function GET(request: NextRequest) {
     try {
         const { searchParams } = new URL(request.url);
+        const query = searchParams.get('query');
         const tipo = searchParams.get('tipo') || 'DNI';
         const numero = searchParams.get('numero');
 
+        const db = getDatabase();
+
+        // Modo Búsqueda por Nombre (Autocomplete)
+        if (query) {
+            const personas = db.prepare(`
+                SELECT 
+                    id_persona, 
+                    nombres, 
+                    apellidos, 
+                    numero_documento,
+                    CASE 
+                        WHEN id_persona IN (SELECT id_persona FROM estudiantes) THEN 'Estudiante'
+                        WHEN id_persona IN (SELECT id_persona FROM docentes) THEN 'Docente'
+                        ELSE 'Persona'
+                    END as tipo_vinculo
+                FROM personas 
+                WHERE nombres LIKE ? OR apellidos LIKE ? OR numero_documento LIKE ?
+                LIMIT 10
+            `).all(`%${query}%`, `%${query}%`, `%${query}%`);
+
+            return NextResponse.json(personas);
+        }
+
+        // Modo Búsqueda Exacta por Documento
         if (!numero) {
             return NextResponse.json(
-                { error: 'Número de documento requerido' },
+                { error: 'Parámetros de búsqueda requeridos' },
                 { status: 400 }
             );
         }
-
-        const db = getDatabase();
 
         const persona = db.prepare(`
             SELECT 
