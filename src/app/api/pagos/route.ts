@@ -28,16 +28,13 @@ export async function POST(request: NextRequest) {
             const idPago = generateId('PAG');
             db.prepare(`
         INSERT INTO pagos (
-          id_pago, id_obligacion, monto, fecha_pago,
-          medio_pago, numero_comprobante, observaciones, estado
-        ) VALUES (?, ?, ?, date('now'), ?, ?, ?, 'COMPLETADO')
+          id_pago, id_obligacion, monto, fecha_pago, metodo_pago
+        ) VALUES (?, ?, ?, date('now'), ?)
       `).run(
                 idPago,
                 id_obligacion,
                 monto,
-                medio_pago,
-                numero_comprobante || null,
-                observaciones || null
+                medio_pago
             );
 
             // Update obligation

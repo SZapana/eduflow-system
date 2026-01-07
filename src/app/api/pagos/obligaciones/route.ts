@@ -11,7 +11,16 @@ export async function GET(request: NextRequest) {
 
         let query = `
       SELECT 
-        o.*,
+        o.id_obligacion,
+        o.id_estudiante,
+        o.id_concepto,
+        o.id_ano_escolar,
+        o.mes,
+        o.monto_original as monto_total,
+        o.monto_pagado,
+        o.monto_pendiente,
+        o.fecha_vencimiento,
+        o.estado,
         p.nombres || ' ' || p.apellidos as estudiante_nombre,
         e.codigo_estudiante,
         c.nombre as concepto_nombre,
@@ -20,7 +29,7 @@ export async function GET(request: NextRequest) {
       JOIN estudiantes e ON o.id_estudiante = e.id_estudiante
       JOIN personas p ON e.id_persona = p.id_persona
       JOIN conceptos_pago c ON o.id_concepto = c.id_concepto
-      JOIN anos_escolares a ON o.id_ano_escolar = a.id_ano_escolar
+      LEFT JOIN anos_escolares a ON o.id_ano_escolar = a.id_ano_escolar
     `;
 
         const params: string[] = [];
@@ -49,13 +58,6 @@ export async function POST(request: NextRequest) {
         const data = await request.json();
         const db = getDatabase();
 
-        // Get active year if not provided (though frontend sends it mostly likely, but logic says obligation usually tied to active year or specific year)
-        // For now assuming we just use the active year or passed year in logic, but standardizing.
-        // Frontend sends 'mes' but id_ano_escolar might need to be fetched if not linked.
-
-        // Actually the mock frontend sends just 'id_estudiante', 'id_concepto', 'mes', 'monto_total', 'fecha_vencimiento'.
-        // We need 'id_ano_escolar'.
-
         const anoActivo = db.prepare("SELECT id_ano_escolar FROM anos_escolares WHERE estado = 'EN_CURSO'").get() as { id_ano_escolar: string } | undefined;
 
         if (!anoActivo) {
@@ -70,16 +72,16 @@ export async function POST(request: NextRequest) {
         db.prepare(`
       INSERT INTO obligaciones_pago (
         id_obligacion, id_estudiante, id_concepto, id_ano_escolar,
-        mes, monto_total, monto_pagado, monto_pendiente,
-        fecha_vencimiento, estado
-      ) VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, 'PENDIENTE')
+        mes, monto_original, monto_pendiente,
+        fecha_vencimiento, estado, monto_pagado
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'PENDIENTE', 0)
     `).run(
             id,
             data.id_estudiante,
             data.id_concepto,
             anoActivo.id_ano_escolar,
             data.mes,
-            data.monto_total,
+            data.monto_total, // Maps to monto_original
             data.monto_total, // Initial pendiente = total
             data.fecha_vencimiento
         );

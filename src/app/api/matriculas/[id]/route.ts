@@ -56,9 +56,10 @@ export async function PUT(
         if (data.estado) {
             db.prepare('UPDATE matriculas SET estado = ? WHERE id_matricula = ?').run(data.estado, params.id);
 
-            // If changing to RETIRADO, update student status
-            if (data.estado === 'RETIRADO') {
+            // If changing to ANULADA (conceptually RETIRADO for the enrollment), update student status
+            if (data.estado === 'ANULADA') {
                 const mat = existing as { id_estudiante: string };
+                // We mark the student as RETIRADO when their enrollment is annulled via this flow
                 db.prepare(`UPDATE estudiantes SET estado = 'RETIRADO' WHERE id_estudiante = ?`).run(mat.id_estudiante);
             }
         }

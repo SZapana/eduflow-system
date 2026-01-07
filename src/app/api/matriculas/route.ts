@@ -82,11 +82,11 @@ export async function POST(request: NextRequest) {
 
         // Verify section exists
         const seccion = db.prepare(`
-            SELECT s.id_seccion, s.capacidad, ae.id_ano_escolar 
+            SELECT s.id_seccion, s.capacidad_maxima, ae.id_ano_escolar 
             FROM secciones s 
             INNER JOIN anos_escolares ae ON s.id_ano_escolar = ae.id_ano_escolar
             WHERE s.id_seccion = ?
-        `).get(data.id_seccion) as { id_seccion: string; capacidad: number; id_ano_escolar: string } | undefined;
+        `).get(data.id_seccion) as { id_seccion: string; capacidad_maxima: number; id_ano_escolar: string } | undefined;
 
         if (!seccion) {
             return NextResponse.json({ error: 'Sección no encontrada' }, { status: 404 });
@@ -108,7 +108,7 @@ export async function POST(request: NextRequest) {
             SELECT COUNT(*) as total FROM matriculas WHERE id_seccion = ? AND estado = 'ACTIVA'
         `).get(data.id_seccion) as { total: number };
 
-        if (matriculados.total >= seccion.capacidad) {
+        if (seccion.capacidad_maxima && matriculados.total >= seccion.capacidad_maxima) {
             return NextResponse.json({ error: 'La sección ha alcanzado su capacidad máxima' }, { status: 400 });
         }
 
@@ -123,6 +123,33 @@ export async function POST(request: NextRequest) {
 
         // Update student status to MATRICULADO
         db.prepare(`UPDATE estudiantes SET estado = 'MATRICULADO' WHERE id_estudiante = ?`).run(data.id_estudiante);
+
+        // Generate Payment Obligation if requested
+        if (data.generar_cobro) {
+            // Find Matricula Concept
+            const concepto = db.prepare(`SELECT * FROM conceptos_pago WHERE tipo = 'MATRICULA' LIMIT 1`).get() as any;
+
+            if (concepto) {
+                const id_obligacion = generateId('OBL');
+                // Due date: 30 days from now default
+                const fecha_vencimiento = new Date();
+                fecha_vencimiento.setDate(fecha_vencimiento.getDate() + 30);
+
+                db.prepare(`
+                    INSERT INTO obligaciones_pago (
+                        id_obligacion, id_estudiante, id_concepto, 
+                        monto_original, monto_pendiente, fecha_vencimiento, estado
+                    ) VALUES (?, ?, ?, ?, ?, ?, 'PENDIENTE')
+                `).run(
+                    id_obligacion,
+                    data.id_estudiante,
+                    concepto.id_concepto,
+                    concepto.monto_base,
+                    concepto.monto_base,
+                    fecha_vencimiento.toISOString().split('T')[0]
+                );
+            }
+        }
 
         const matricula = db.prepare(`
             SELECT m.*, e.codigo_estudiante, p.nombres, p.apellidos, s.codigo as seccion_codigo

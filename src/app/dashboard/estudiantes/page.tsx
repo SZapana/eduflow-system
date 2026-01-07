@@ -4,7 +4,8 @@ import { useState, useEffect } from 'react';
 import {
     Plus, Search, Edit, Trash2, Eye, GraduationCap, X, Save,
     User, Globe, Calendar, FileText, Phone, Mail, Users, BookOpen,
-    Clock, CheckCircle, DollarSign, BarChart3, AlertTriangle, Building, Plane
+    Clock, CheckCircle, DollarSign, BarChart3, AlertTriangle, Building, Plane,
+    ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight
 } from 'lucide-react';
 
 interface Estudiante {
@@ -158,6 +159,10 @@ export default function EstudiantesPage() {
     const [activeTab, setActiveTab] = useState<TabType>('info');
     const [buscandoPersona, setBuscandoPersona] = useState(false);
     const [personaEncontrada, setPersonaEncontrada] = useState<string | null>(null);
+
+    // Pagination
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 20;
 
     useEffect(() => {
         fetchEstudiantes();
@@ -313,6 +318,16 @@ export default function EstudiantesPage() {
         return matchSearch && matchEstado;
     });
 
+    const totalPages = Math.ceil(filteredEstudiantes.length / itemsPerPage);
+    const paginatedEstudiantes = filteredEstudiantes.slice(
+        (currentPage - 1) * itemsPerPage,
+        currentPage * itemsPerPage
+    );
+
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [search, filterEstado]);
+
     const handleOpenCreate = () => {
         const now = new Date();
         const year = now.getFullYear();
@@ -438,209 +453,248 @@ export default function EstudiantesPage() {
     };
 
     return (
-        <div className="space-y-6 animate-fadeIn">
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div>
-                    <h1 className="text-2xl font-bold mb-1 flex items-center gap-2">
-                        <GraduationCap className="w-7 h-7 text-primary" />
-                        Gestión de Estudiantes
-                    </h1>
-                    <p className="text-muted">Administración de alumnos matriculados</p>
-                </div>
-                <button
-                    onClick={handleOpenCreate}
-                    className="btn-primary flex items-center gap-2"
-                >
-                    <Plus className="w-4 h-4" />
-                    Nuevo Estudiante
-                </button>
-            </div>
-
-            {/* Stats Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="glass-card p-4 flex items-center justify-between">
+        <>
+            <div className="space-y-6 animate-fadeIn">
+                {/* Header */}
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <div>
-                        <p className="text-muted text-sm">Total Estudiantes</p>
-                        <p className="text-2xl font-bold">{stats.total}</p>
+                        <h1 className="text-2xl font-bold mb-1 flex items-center gap-2">
+                            <GraduationCap className="w-7 h-7 text-primary" />
+                            Gestión de Estudiantes
+                        </h1>
+                        <p className="text-muted">Administración de alumnos matriculados</p>
                     </div>
-                    <GraduationCap className="w-8 h-8 text-primary/50" />
-                </div>
-                <div className="glass-card p-4 flex items-center justify-between">
-                    <div>
-                        <p className="text-muted text-sm">Matriculados</p>
-                        <p className="text-2xl font-bold text-green-400">{stats.matriculados}</p>
-                    </div>
-                    <BookOpen className="w-8 h-8 text-green-400/50" />
-                </div>
-                <div className="glass-card p-4 flex items-center justify-between">
-                    <div>
-                        <p className="text-muted text-sm">Internacionales</p>
-                        <p className="text-2xl font-bold text-accent">{stats.internacionales}</p>
-                    </div>
-                    <Globe className="w-8 h-8 text-accent/50" />
-                </div>
-            </div>
-
-            {/* Search & Filters */}
-            <div className="glass-card p-4">
-                <div className="flex flex-col sm:flex-row gap-4">
-                    <div className="relative flex-1">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
-                        <input
-                            type="search"
-                            placeholder="Buscar por nombre, código o documento..."
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                            className="input-field pl-10 w-full"
-                        />
-                    </div>
-                    <select
-                        value={filterEstado}
-                        onChange={(e) => setFilterEstado(e.target.value)}
-                        className="input-field w-full sm:w-48"
+                    <button
+                        onClick={handleOpenCreate}
+                        className="btn-primary flex items-center gap-2"
                     >
-                        <option value="">Todos los estados</option>
-                        <option value="MATRICULADO">Matriculado</option>
-                        <option value="RETIRADO">Retirado</option>
-                        <option value="GRADUADO">Graduado</option>
-                    </select>
+                        <Plus className="w-4 h-4" />
+                        Nuevo Estudiante
+                    </button>
                 </div>
-            </div>
 
-            {/* Table */}
-            <div className="glass-card overflow-hidden">
-                <div className="overflow-x-auto">
-                    <table className="data-table">
-                        <thead>
-                            <tr>
-                                <th>Código</th>
-                                <th>Nombre Completo</th>
-                                <th>Documento</th>
-                                <th>Contacto</th>
-                                <th>Tipo</th>
-                                <th>Estado</th>
-                                <th>Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {loading ? (
+                {/* Stats Cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div className="glass-card p-4 flex items-center justify-between">
+                        <div>
+                            <p className="text-muted text-sm">Total Estudiantes</p>
+                            <p className="text-2xl font-bold">{stats.total}</p>
+                        </div>
+                        <GraduationCap className="w-8 h-8 text-primary/50" />
+                    </div>
+                    <div className="glass-card p-4 flex items-center justify-between">
+                        <div>
+                            <p className="text-muted text-sm">Matriculados</p>
+                            <p className="text-2xl font-bold text-green-400">{stats.matriculados}</p>
+                        </div>
+                        <BookOpen className="w-8 h-8 text-green-400/50" />
+                    </div>
+                    <div className="glass-card p-4 flex items-center justify-between">
+                        <div>
+                            <p className="text-muted text-sm">Internacionales</p>
+                            <p className="text-2xl font-bold text-accent">{stats.internacionales}</p>
+                        </div>
+                        <Globe className="w-8 h-8 text-accent/50" />
+                    </div>
+                </div>
+
+                {/* Search & Filters */}
+                <div className="glass-card p-4">
+                    <div className="flex flex-col sm:flex-row gap-4">
+                        <div className="relative flex-1">
+                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
+                            <input
+                                type="search"
+                                placeholder="Buscar por nombre, código o documento..."
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                className="input-field pl-10 w-full"
+                            />
+                        </div>
+                        <select
+                            value={filterEstado}
+                            onChange={(e) => setFilterEstado(e.target.value)}
+                            className="input-field w-full sm:w-48"
+                        >
+                            <option value="">Todos los estados</option>
+                            <option value="MATRICULADO">Matriculado</option>
+                            <option value="RETIRADO">Retirado</option>
+                            <option value="GRADUADO">Graduado</option>
+                        </select>
+                    </div>
+                </div>
+
+                {/* Table */}
+                <div className="glass-card overflow-hidden">
+                    <div className="overflow-x-auto">
+                        <table className="data-table">
+                            <thead>
                                 <tr>
-                                    <td colSpan={7} className="text-center py-8">
-                                        <div className="w-8 h-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin mx-auto" />
-                                    </td>
+                                    <th>Código</th>
+                                    <th>Nombre Completo</th>
+                                    <th>Documento</th>
+                                    <th>Contacto</th>
+                                    <th>Tipo</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
                                 </tr>
-                            ) : filteredEstudiantes.length === 0 ? (
-                                <tr>
-                                    <td colSpan={7} className="text-center py-8 text-muted">
-                                        No se encontraron estudiantes
-                                    </td>
-                                </tr>
-                            ) : (
-                                filteredEstudiantes.map((estudiante) => (
-                                    <tr key={estudiante.id_estudiante}>
-                                        <td>
-                                            <span className="font-mono text-sm text-primary">
-                                                {estudiante.codigo_estudiante}
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <div className="flex items-center gap-3">
-                                                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center">
-                                                    <span className="text-sm font-bold">
-                                                        {estudiante.nombres.charAt(0)}{estudiante.apellidos.charAt(0)}
-                                                    </span>
-                                                </div>
-                                                <div>
-                                                    <p className="font-medium">{estudiante.apellidos}, {estudiante.nombres}</p>
-                                                    <p className="text-xs text-muted">
-                                                        {estudiante.fecha_nacimiento ? calcularEdad(estudiante.fecha_nacimiento) : 'Edad no registrada'}
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div className="flex items-center gap-2">
-                                                <FileText className="w-4 h-4 text-muted" />
-                                                <div>
-                                                    <p className="text-sm font-medium">{estudiante.numero_documento}</p>
-                                                    <p className="text-xs text-muted">{estudiante.tipo_documento}</p>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div className="space-y-1">
-                                                {estudiante.email && (
-                                                    <p className="text-xs flex items-center gap-1">
-                                                        <Mail className="w-3 h-3" /> {estudiante.email}
-                                                    </p>
-                                                )}
-                                                {estudiante.telefono && (
-                                                    <p className="text-xs flex items-center gap-1">
-                                                        <Phone className="w-3 h-3" /> {estudiante.telefono}
-                                                    </p>
-                                                )}
-                                                {!estudiante.email && !estudiante.telefono && (
-                                                    <span className="text-xs text-muted">Sin contacto</span>
-                                                )}
-                                            </div>
-                                        </td>
-                                        <td>
-                                            {estudiante.es_internacional === 1 ? (
-                                                <span className="px-2 py-1 text-xs rounded-full bg-accent/20 text-accent flex items-center gap-1 w-fit">
-                                                    <Globe className="w-3 h-3" /> Internacional
-                                                </span>
-                                            ) : (
-                                                <span className="text-sm text-muted">Nacional</span>
-                                            )}
-                                        </td>
-                                        <td>
-                                            <span className={`px-2 py-1 text-xs rounded-full ${estudiante.estado === 'MATRICULADO'
-                                                ? 'bg-green-500/20 text-green-400'
-                                                : estudiante.estado === 'RETIRADO'
-                                                    ? 'bg-red-500/20 text-red-400'
-                                                    : 'bg-blue-500/20 text-blue-400'
-                                                }`}>
-                                                {estudiante.estado}
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <div className="flex items-center gap-1">
-                                                <button
-                                                    onClick={() => handleOpenView(estudiante)}
-                                                    className="p-2 hover:bg-primary/10 rounded-lg transition-colors"
-                                                    title="Ver detalles"
-                                                >
-                                                    <Eye className="w-4 h-4 text-muted" />
-                                                </button>
-                                                <button
-                                                    onClick={() => handleOpenEdit(estudiante)}
-                                                    className="p-2 hover:bg-primary/10 rounded-lg transition-colors"
-                                                    title="Editar"
-                                                >
-                                                    <Edit className="w-4 h-4 text-muted" />
-                                                </button>
-                                                <button
-                                                    onClick={() => handleDelete(estudiante.id_estudiante)}
-                                                    className="p-2 hover:bg-red-500/10 rounded-lg transition-colors"
-                                                    title="Eliminar"
-                                                >
-                                                    <Trash2 className="w-4 h-4 text-red-400" />
-                                                </button>
-                                            </div>
+                            </thead>
+                            <tbody>
+                                {loading ? (
+                                    <tr>
+                                        <td colSpan={7} className="text-center py-8">
+                                            <div className="w-8 h-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin mx-auto" />
                                         </td>
                                     </tr>
-                                ))
-                            )}
-                        </tbody>
-                    </table>
+                                ) : paginatedEstudiantes.length === 0 ? (
+                                    <tr>
+                                        <td colSpan={7} className="text-center py-8 text-muted">
+                                            No se encontraron estudiantes
+                                        </td>
+                                    </tr>
+                                ) : (
+                                    paginatedEstudiantes.map((estudiante) => (
+                                        <tr key={estudiante.id_estudiante}>
+                                            <td>
+                                                <span className="font-mono text-sm text-primary">
+                                                    {estudiante.codigo_estudiante}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div className="flex items-center gap-3">
+                                                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center">
+                                                        <span className="text-sm font-bold">
+                                                            {estudiante.nombres.charAt(0)}{estudiante.apellidos.charAt(0)}
+                                                        </span>
+                                                    </div>
+                                                    <div>
+                                                        <p className="font-medium">{estudiante.apellidos}, {estudiante.nombres}</p>
+                                                        <p className="text-xs text-muted">
+                                                            {estudiante.fecha_nacimiento ? calcularEdad(estudiante.fecha_nacimiento) : 'Edad no registrada'}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div className="flex items-center gap-2">
+                                                    <FileText className="w-4 h-4 text-muted" />
+                                                    <div>
+                                                        <p className="text-sm font-medium">{estudiante.numero_documento}</p>
+                                                        <p className="text-xs text-muted">{estudiante.tipo_documento}</p>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div className="space-y-1">
+                                                    {estudiante.email && (
+                                                        <p className="text-xs flex items-center gap-1">
+                                                            <Mail className="w-3 h-3" /> {estudiante.email}
+                                                        </p>
+                                                    )}
+                                                    {estudiante.telefono && (
+                                                        <p className="text-xs flex items-center gap-1">
+                                                            <Phone className="w-3 h-3" /> {estudiante.telefono}
+                                                        </p>
+                                                    )}
+                                                    {!estudiante.email && !estudiante.telefono && (
+                                                        <span className="text-xs text-muted">Sin contacto</span>
+                                                    )}
+                                                </div>
+                                            </td>
+                                            <td>
+                                                {estudiante.es_internacional === 1 ? (
+                                                    <span className="px-2 py-1 text-xs rounded-full bg-accent/20 text-accent flex items-center gap-1 w-fit">
+                                                        <Globe className="w-3 h-3" /> Internacional
+                                                    </span>
+                                                ) : (
+                                                    <span className="text-sm text-muted">Nacional</span>
+                                                )}
+                                            </td>
+                                            <td>
+                                                <span className={`px-2 py-1 text-xs rounded-full ${estudiante.estado === 'MATRICULADO'
+                                                    ? 'bg-green-500/20 text-green-400'
+                                                    : estudiante.estado === 'RETIRADO'
+                                                        ? 'bg-red-500/20 text-red-400'
+                                                        : 'bg-blue-500/20 text-blue-400'
+                                                    }`}>
+                                                    {estudiante.estado}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div className="flex items-center gap-1">
+                                                    <button
+                                                        onClick={() => handleOpenView(estudiante)}
+                                                        className="p-2 hover:bg-primary/10 rounded-lg transition-colors"
+                                                        title="Ver detalles"
+                                                    >
+                                                        <Eye className="w-4 h-4 text-muted" />
+                                                    </button>
+                                                    <button
+                                                        onClick={() => handleOpenEdit(estudiante)}
+                                                        className="p-2 hover:bg-primary/10 rounded-lg transition-colors"
+                                                        title="Editar"
+                                                    >
+                                                        <Edit className="w-4 h-4 text-muted" />
+                                                    </button>
+                                                    <button
+                                                        onClick={() => handleDelete(estudiante.id_estudiante)}
+                                                        className="p-2 hover:bg-red-500/10 rounded-lg transition-colors"
+                                                        title="Eliminar"
+                                                    >
+                                                        <Trash2 className="w-4 h-4 text-red-400" />
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div className="p-4 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div className="flex items-center gap-2">
+                            <span className="text-sm text-muted">
+                                Mostrando {paginatedEstudiantes.length} de {filteredEstudiantes.length} estudiantes
+                            </span>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                            <button
+                                onClick={() => setCurrentPage(1)}
+                                disabled={currentPage === 1}
+                                className="p-2 rounded-lg hover:bg-secondary disabled:opacity-50"
+                            >
+                                <ChevronsLeft className="w-4 h-4" />
+                            </button>
+                            <button
+                                onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                                disabled={currentPage === 1}
+                                className="p-2 rounded-lg hover:bg-secondary disabled:opacity-50"
+                            >
+                                <ChevronLeft className="w-4 h-4" />
+                            </button>
+                            <span className="text-sm font-medium">
+                                Página {currentPage} de {totalPages || 1}
+                            </span>
+                            <button
+                                onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+                                disabled={currentPage === totalPages || totalPages === 0}
+                                className="p-2 rounded-lg hover:bg-secondary disabled:opacity-50"
+                            >
+                                <ChevronRight className="w-4 h-4" />
+                            </button>
+                            <button
+                                onClick={() => setCurrentPage(totalPages)}
+                                disabled={currentPage === totalPages || totalPages === 0}
+                                className="p-2 rounded-lg hover:bg-secondary disabled:opacity-50"
+                            >
+                                <ChevronsRight className="w-4 h-4" />
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
-                <div className="p-4 border-t border-border flex items-center justify-between">
-                    <p className="text-sm text-muted">
-                        Mostrando {filteredEstudiantes.length} de {estudiantes.length} estudiantes
-                    </p>
-                </div>
             </div>
 
             {/* Create/Edit Modal */}
@@ -1129,11 +1183,7 @@ export default function EstudiantesPage() {
                                                     </div>
                                                 ))}
                                             </div>
-                                            {horarioData.resumen && (
-                                                <div className="pt-4 border-t border-border">
-                                                    <p className="text-sm text-muted"><strong>Docentes:</strong> {horarioData.resumen.docentes.map(d => `${d.nombres} ${d.apellidos}`).join(', ')}</p>
-                                                </div>
-                                            )}
+
                                         </div>
                                     )}
                                 </div>
@@ -1380,6 +1430,6 @@ export default function EstudiantesPage() {
                     </div>
                 </div>
             )}
-        </div>
+        </>
     );
 }

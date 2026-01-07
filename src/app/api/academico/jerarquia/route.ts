@@ -41,7 +41,7 @@ export async function GET() {
                 s.id_seccion,
                 s.id_grado,
                 s.codigo,
-                s.capacidad,
+                s.capacidad_maxima as capacidad,
                 s.estado,
                 ae.nombre as ano_escolar,
                 ae.id_ano_escolar,

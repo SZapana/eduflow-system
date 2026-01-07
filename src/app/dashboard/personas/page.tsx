@@ -87,6 +87,10 @@ export default function PersonasPage() {
     const [error, setError] = useState('');
     const [isEditing, setIsEditing] = useState(false);
 
+    // Pagination
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 20;
+
     useEffect(() => {
         fetchPersonas();
         fetchPaises();
@@ -156,6 +160,17 @@ export default function PersonasPage() {
 
         return matchSearch && matchEstado && matchGenero && matchPais && matchRol;
     });
+
+    // Pagination Logic
+    const totalPages = Math.ceil(filteredPersonas.length / itemsPerPage);
+    const paginatedPersonas = filteredPersonas.slice(
+        (currentPage - 1) * itemsPerPage,
+        currentPage * itemsPerPage
+    );
+
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [search, filterEstado, filterGenero, filterRol, filterPais]);
 
     const calcularEdad = (fechaNacimiento: string | null): string => {
         if (!fechaNacimiento) return 'N/A';
@@ -297,301 +312,339 @@ export default function PersonasPage() {
     };
 
     return (
-        <div className="space-y-6 animate-fadeIn">
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div>
-                    <h1 className="text-2xl font-bold mb-1 flex items-center gap-2">
-                        <Users className="w-7 h-7 text-primary" />
-                        Gestión de Personas
-                    </h1>
-                    <p className="text-muted">Administración integral de personas registradas en el sistema</p>
-                </div>
-                <div className="flex items-center gap-2">
-                    <button
-                        onClick={fetchPersonas}
-                        className="p-2 border border-border rounded-lg hover:bg-primary/10 transition-colors"
-                        title="Actualizar"
-                    >
-                        <RefreshCw className={`w-5 h-5 ${loading ? 'animate-spin' : ''}`} />
-                    </button>
-                    <button
-                        onClick={handleOpenCreate}
-                        className="btn-primary flex items-center gap-2"
-                    >
-                        <Plus className="w-4 h-4" />
-                        Nueva Persona
-                    </button>
-                </div>
-            </div>
-
-            {/* Statistics Cards */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
-                <div className="glass-card p-3 text-center">
-                    <Users className="w-5 h-5 mx-auto mb-1 text-primary" />
-                    <p className="text-xl font-bold">{stats.total}</p>
-                    <p className="text-xs text-muted">Total</p>
-                </div>
-                <div className="glass-card p-3 text-center">
-                    <User className="w-5 h-5 mx-auto mb-1 text-green-400" />
-                    <p className="text-xl font-bold text-green-400">{stats.activos}</p>
-                    <p className="text-xs text-muted">Activos</p>
-                </div>
-                <div className="glass-card p-3 text-center">
-                    <GraduationCap className="w-5 h-5 mx-auto mb-1 text-violet-400" />
-                    <p className="text-xl font-bold text-violet-400">{stats.estudiantes}</p>
-                    <p className="text-xs text-muted">Estudiantes</p>
-                </div>
-                <div className="glass-card p-3 text-center">
-                    <BookOpen className="w-5 h-5 mx-auto mb-1 text-cyan-400" />
-                    <p className="text-xl font-bold text-cyan-400">{stats.docentes}</p>
-                    <p className="text-xs text-muted">Docentes</p>
-                </div>
-                <div className="glass-card p-3 text-center">
-                    <UserCheck className="w-5 h-5 mx-auto mb-1 text-amber-400" />
-                    <p className="text-xl font-bold text-amber-400">{stats.apoderados}</p>
-                    <p className="text-xs text-muted">Apoderados</p>
-                </div>
-                <div className="glass-card p-3 text-center">
-                    <Globe className="w-5 h-5 mx-auto mb-1 text-accent" />
-                    <p className="text-xl font-bold text-accent">{stats.internacionales}</p>
-                    <p className="text-xs text-muted">Extranjeros</p>
-                </div>
-                <div className="glass-card p-3 text-center">
-                    <p className="text-xl font-bold text-blue-400">{stats.masculino}</p>
-                    <p className="text-xs text-muted">♂ Masculino</p>
-                </div>
-                <div className="glass-card p-3 text-center">
-                    <p className="text-xl font-bold text-pink-400">{stats.femenino}</p>
-                    <p className="text-xs text-muted">♀ Femenino</p>
-                </div>
-            </div>
-
-            {/* Search & Filters */}
-            <div className="glass-card p-4">
-                <div className="flex flex-col gap-4">
-                    <div className="flex flex-col sm:flex-row gap-4">
-                        <div className="relative flex-1">
-                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
-                            <input
-                                type="search"
-                                placeholder="Buscar por nombre, documento, email, teléfono o ID..."
-                                value={search}
-                                onChange={(e) => setSearch(e.target.value)}
-                                className="input-field pl-10 w-full"
-                            />
-                        </div>
+        <>
+            <div className="space-y-6 animate-fadeIn">
+                {/* Header */}
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                        <h1 className="text-2xl font-bold mb-1 flex items-center gap-2">
+                            <Users className="w-7 h-7 text-primary" />
+                            Gestión de Personas
+                        </h1>
+                        <p className="text-muted">Administración integral de personas registradas en el sistema</p>
+                    </div>
+                    <div className="flex items-center gap-2">
                         <button
-                            onClick={clearFilters}
-                            className="px-4 py-2 border border-border rounded-lg hover:bg-primary/10 transition-colors flex items-center gap-2"
+                            onClick={fetchPersonas}
+                            className="p-2 border border-border rounded-lg hover:bg-primary/10 transition-colors"
+                            title="Actualizar"
                         >
-                            <Filter className="w-4 h-4" />
-                            Limpiar Filtros
+                            <RefreshCw className={`w-5 h-5 ${loading ? 'animate-spin' : ''}`} />
+                        </button>
+                        <button
+                            onClick={handleOpenCreate}
+                            className="btn-primary flex items-center gap-2"
+                        >
+                            <Plus className="w-4 h-4" />
+                            Nueva Persona
                         </button>
                     </div>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                        <select
-                            value={filterEstado}
-                            onChange={(e) => setFilterEstado(e.target.value)}
-                            className="input-field"
-                        >
-                            <option value="">Todos los estados</option>
-                            <option value="ACTIVO">Activo</option>
-                            <option value="INACTIVO">Inactivo</option>
-                        </select>
-                        <select
-                            value={filterGenero}
-                            onChange={(e) => setFilterGenero(e.target.value)}
-                            className="input-field"
-                        >
-                            <option value="">Todos los géneros</option>
-                            <option value="M">Masculino</option>
-                            <option value="F">Femenino</option>
-                        </select>
-                        <select
-                            value={filterRol}
-                            onChange={(e) => setFilterRol(e.target.value)}
-                            className="input-field"
-                        >
-                            <option value="">Todos los roles</option>
-                            <option value="ESTUDIANTE">Estudiantes</option>
-                            <option value="DOCENTE">Docentes</option>
-                            <option value="APODERADO">Apoderados</option>
-                            <option value="SIN_ROL">Sin rol asignado</option>
-                        </select>
-                        <select
-                            value={filterPais}
-                            onChange={(e) => setFilterPais(e.target.value)}
-                            className="input-field"
-                        >
-                            <option value="">Todos los países</option>
-                            {paisesUnicos.map(pais => (
-                                <option key={pais} value={pais}>{pais}</option>
-                            ))}
-                        </select>
+                </div>
+
+                {/* Statistics Cards */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
+                    <div className="glass-card p-3 text-center">
+                        <Users className="w-5 h-5 mx-auto mb-1 text-primary" />
+                        <p className="text-xl font-bold">{stats.total}</p>
+                        <p className="text-xs text-muted">Total</p>
+                    </div>
+                    <div className="glass-card p-3 text-center">
+                        <User className="w-5 h-5 mx-auto mb-1 text-green-400" />
+                        <p className="text-xl font-bold text-green-400">{stats.activos}</p>
+                        <p className="text-xs text-muted">Activos</p>
+                    </div>
+                    <div className="glass-card p-3 text-center">
+                        <GraduationCap className="w-5 h-5 mx-auto mb-1 text-violet-400" />
+                        <p className="text-xl font-bold text-violet-400">{stats.estudiantes}</p>
+                        <p className="text-xs text-muted">Estudiantes</p>
+                    </div>
+                    <div className="glass-card p-3 text-center">
+                        <BookOpen className="w-5 h-5 mx-auto mb-1 text-cyan-400" />
+                        <p className="text-xl font-bold text-cyan-400">{stats.docentes}</p>
+                        <p className="text-xs text-muted">Docentes</p>
+                    </div>
+                    <div className="glass-card p-3 text-center">
+                        <UserCheck className="w-5 h-5 mx-auto mb-1 text-amber-400" />
+                        <p className="text-xl font-bold text-amber-400">{stats.apoderados}</p>
+                        <p className="text-xs text-muted">Apoderados</p>
+                    </div>
+                    <div className="glass-card p-3 text-center">
+                        <Globe className="w-5 h-5 mx-auto mb-1 text-accent" />
+                        <p className="text-xl font-bold text-accent">{stats.internacionales}</p>
+                        <p className="text-xs text-muted">Extranjeros</p>
+                    </div>
+                    <div className="glass-card p-3 text-center">
+                        <p className="text-xl font-bold text-blue-400">{stats.masculino}</p>
+                        <p className="text-xs text-muted">♂ Masculino</p>
+                    </div>
+                    <div className="glass-card p-3 text-center">
+                        <p className="text-xl font-bold text-pink-400">{stats.femenino}</p>
+                        <p className="text-xs text-muted">♀ Femenino</p>
                     </div>
                 </div>
-            </div>
 
-            {/* Table */}
-            <div className="glass-card overflow-hidden">
-                <div className="overflow-x-auto">
-                    <table className="data-table">
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Nombre Completo</th>
-                                <th>Documento</th>
-                                <th>Contacto</th>
-                                <th>País / Nacionalidad</th>
-                                <th>Roles en el Sistema</th>
-                                <th>Estado</th>
-                                <th>Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {loading ? (
+                {/* Search & Filters */}
+                <div className="glass-card p-4">
+                    <div className="flex flex-col gap-4">
+                        <div className="flex flex-col sm:flex-row gap-4">
+                            <div className="relative flex-1">
+                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
+                                <input
+                                    type="search"
+                                    placeholder="Buscar por nombre, documento, email, teléfono o ID..."
+                                    value={search}
+                                    onChange={(e) => setSearch(e.target.value)}
+                                    className="input-field pl-10 w-full"
+                                />
+                            </div>
+                            <button
+                                onClick={clearFilters}
+                                className="px-4 py-2 border border-border rounded-lg hover:bg-primary/10 transition-colors flex items-center gap-2"
+                            >
+                                <Filter className="w-4 h-4" />
+                                Limpiar Filtros
+                            </button>
+                        </div>
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <select
+                                value={filterEstado}
+                                onChange={(e) => setFilterEstado(e.target.value)}
+                                className="input-field"
+                            >
+                                <option value="">Todos los estados</option>
+                                <option value="ACTIVO">Activo</option>
+                                <option value="INACTIVO">Inactivo</option>
+                            </select>
+                            <select
+                                value={filterGenero}
+                                onChange={(e) => setFilterGenero(e.target.value)}
+                                className="input-field"
+                            >
+                                <option value="">Todos los géneros</option>
+                                <option value="M">Masculino</option>
+                                <option value="F">Femenino</option>
+                            </select>
+                            <select
+                                value={filterRol}
+                                onChange={(e) => setFilterRol(e.target.value)}
+                                className="input-field"
+                            >
+                                <option value="">Todos los roles</option>
+                                <option value="ESTUDIANTE">Estudiantes</option>
+                                <option value="DOCENTE">Docentes</option>
+                                <option value="APODERADO">Apoderados</option>
+                                <option value="SIN_ROL">Sin rol asignado</option>
+                            </select>
+                            <select
+                                value={filterPais}
+                                onChange={(e) => setFilterPais(e.target.value)}
+                                className="input-field"
+                            >
+                                <option value="">Todos los países</option>
+                                {paisesUnicos.map(pais => (
+                                    <option key={pais} value={pais}>{pais}</option>
+                                ))}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Table */}
+                <div className="glass-card overflow-hidden">
+                    <div className="overflow-x-auto">
+                        <table className="data-table">
+                            <thead>
                                 <tr>
-                                    <td colSpan={8} className="text-center py-8">
-                                        <div className="w-8 h-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin mx-auto" />
-                                    </td>
+                                    <th>ID</th>
+                                    <th>Nombre Completo</th>
+                                    <th>Documento</th>
+                                    <th>Contacto</th>
+                                    <th>País / Nacionalidad</th>
+                                    <th>Roles en el Sistema</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
                                 </tr>
-                            ) : filteredPersonas.length === 0 ? (
-                                <tr>
-                                    <td colSpan={8} className="text-center py-8 text-muted">
-                                        <Users className="w-12 h-12 mx-auto mb-2 opacity-50" />
-                                        <p>No se encontraron personas</p>
-                                    </td>
-                                </tr>
-                            ) : (
-                                filteredPersonas.map((persona) => (
-                                    <tr key={persona.id_persona}>
-                                        <td>
-                                            <span className="font-mono text-xs text-primary">
-                                                {persona.id_persona}
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <div className="flex items-center gap-3">
-                                                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center">
-                                                    <span className="text-sm font-bold">
-                                                        {persona.nombres.charAt(0)}{persona.apellidos.charAt(0)}
-                                                    </span>
-                                                </div>
-                                                <div>
-                                                    <p className="font-medium">{persona.apellidos}, {persona.nombres}</p>
-                                                    <p className="text-xs text-muted">
-                                                        {persona.genero === 'M' ? '♂' : persona.genero === 'F' ? '♀' : '?'}
-                                                        {persona.fecha_nacimiento && ` · ${calcularEdad(persona.fecha_nacimiento)}`}
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div className="flex items-center gap-2">
-                                                <FileText className="w-4 h-4 text-muted" />
-                                                <div>
-                                                    <p className="text-sm font-medium font-mono">{persona.numero_documento}</p>
-                                                    <p className="text-xs text-muted">{persona.tipo_documento}</p>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div className="space-y-1">
-                                                {persona.email && (
-                                                    <p className="text-xs flex items-center gap-1">
-                                                        <Mail className="w-3 h-3" /> {persona.email}
-                                                    </p>
-                                                )}
-                                                {persona.telefono && (
-                                                    <p className="text-xs flex items-center gap-1">
-                                                        <Phone className="w-3 h-3" /> {persona.telefono}
-                                                    </p>
-                                                )}
-                                                {!persona.email && !persona.telefono && (
-                                                    <span className="text-xs text-muted">Sin contacto</span>
-                                                )}
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div className="flex items-center gap-2">
-                                                <Globe className="w-4 h-4 text-accent" />
-                                                <div>
-                                                    <p className="text-sm">{persona.pais_nombre || 'Perú'}</p>
-                                                    <p className="text-xs text-muted">{persona.nacionalidad || 'Peruano/a'}</p>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div className="flex flex-wrap gap-1">
-                                                {getRoles(persona).length > 0 ? (
-                                                    getRoles(persona).map((r, i) => (
-                                                        <span
-                                                            key={i}
-                                                            className={`px-2 py-0.5 text-xs rounded-full flex items-center gap-1 ${r.color}`}
-                                                        >
-                                                            {r.icon}
-                                                            {r.rol.split(' - ')[0]}
-                                                        </span>
-                                                    ))
-                                                ) : (
-                                                    <span className="px-2 py-0.5 text-xs rounded-full bg-gray-500/20 text-gray-400">
-                                                        Sin rol
-                                                    </span>
-                                                )}
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <span className={`px-2 py-1 text-xs rounded-full ${persona.estado === 'ACTIVO'
-                                                ? 'bg-green-500/20 text-green-400'
-                                                : 'bg-red-500/20 text-red-400'
-                                                }`}>
-                                                {persona.estado}
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <div className="flex items-center gap-1">
-                                                <button
-                                                    onClick={() => handleOpenView(persona)}
-                                                    className="p-2 hover:bg-primary/10 rounded-lg transition-colors"
-                                                    title="Ver detalles"
-                                                >
-                                                    <Eye className="w-4 h-4 text-muted" />
-                                                </button>
-                                                <button
-                                                    onClick={() => handleOpenEdit(persona)}
-                                                    className="p-2 hover:bg-primary/10 rounded-lg transition-colors"
-                                                    title="Editar"
-                                                >
-                                                    <Edit className="w-4 h-4 text-muted" />
-                                                </button>
-                                                <button
-                                                    onClick={() => handleDelete(persona.id_persona)}
-                                                    className="p-2 hover:bg-red-500/10 rounded-lg transition-colors"
-                                                    title="Eliminar"
-                                                >
-                                                    <Trash2 className="w-4 h-4 text-red-400" />
-                                                </button>
-                                            </div>
+                            </thead>
+                            <tbody>
+                                {loading ? (
+                                    <tr>
+                                        <td colSpan={8} className="text-center py-8">
+                                            <div className="w-8 h-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin mx-auto" />
                                         </td>
                                     </tr>
-                                ))
-                            )}
-                        </tbody>
-                    </table>
+                                ) : filteredPersonas.length === 0 ? (
+                                    <tr>
+                                        <td colSpan={8} className="text-center py-8 text-muted">
+                                            <Users className="w-12 h-12 mx-auto mb-2 opacity-50" />
+                                            <p>No se encontraron personas</p>
+                                        </td>
+                                    </tr>
+                                ) : (
+                                    paginatedPersonas.map((persona) => (
+                                        <tr key={persona.id_persona}>
+                                            <td>
+                                                <span className="font-mono text-xs text-primary">
+                                                    {persona.id_persona}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div className="flex items-center gap-3">
+                                                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center">
+                                                        <span className="text-sm font-bold">
+                                                            {persona.nombres.charAt(0)}{persona.apellidos.charAt(0)}
+                                                        </span>
+                                                    </div>
+                                                    <div>
+                                                        <p className="font-medium">{persona.apellidos}, {persona.nombres}</p>
+                                                        <p className="text-xs text-muted">
+                                                            {persona.genero === 'M' ? '♂' : persona.genero === 'F' ? '♀' : '?'}
+                                                            {persona.fecha_nacimiento && ` · ${calcularEdad(persona.fecha_nacimiento)}`}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div className="flex items-center gap-2">
+                                                    <FileText className="w-4 h-4 text-muted" />
+                                                    <div>
+                                                        <p className="text-sm font-medium font-mono">{persona.numero_documento}</p>
+                                                        <p className="text-xs text-muted">{persona.tipo_documento}</p>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div className="space-y-1">
+                                                    {persona.email && (
+                                                        <p className="text-xs flex items-center gap-1">
+                                                            <Mail className="w-3 h-3" /> {persona.email}
+                                                        </p>
+                                                    )}
+                                                    {persona.telefono && (
+                                                        <p className="text-xs flex items-center gap-1">
+                                                            <Phone className="w-3 h-3" /> {persona.telefono}
+                                                        </p>
+                                                    )}
+                                                    {!persona.email && !persona.telefono && (
+                                                        <span className="text-xs text-muted">Sin contacto</span>
+                                                    )}
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div className="flex items-center gap-2">
+                                                    <Globe className="w-4 h-4 text-accent" />
+                                                    <div>
+                                                        <p className="text-sm">{persona.pais_nombre || 'Perú'}</p>
+                                                        <p className="text-xs text-muted">{persona.nacionalidad || 'Peruano/a'}</p>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div className="flex flex-wrap gap-1">
+                                                    {getRoles(persona).length > 0 ? (
+                                                        getRoles(persona).map((r, i) => (
+                                                            <span
+                                                                key={i}
+                                                                className={`px-2 py-0.5 text-xs rounded-full flex items-center gap-1 ${r.color}`}
+                                                            >
+                                                                {r.icon}
+                                                                {r.rol.split(' - ')[0]}
+                                                            </span>
+                                                        ))
+                                                    ) : (
+                                                        <span className="px-2 py-0.5 text-xs rounded-full bg-gray-500/20 text-gray-400">
+                                                            Sin rol
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span className={`px-2 py-1 text-xs rounded-full ${persona.estado === 'ACTIVO'
+                                                    ? 'bg-green-500/20 text-green-400'
+                                                    : 'bg-red-500/20 text-red-400'
+                                                    }`}>
+                                                    {persona.estado}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div className="flex items-center gap-1">
+                                                    <button
+                                                        onClick={() => handleOpenView(persona)}
+                                                        className="p-2 hover:bg-primary/10 rounded-lg transition-colors"
+                                                        title="Ver detalles"
+                                                    >
+                                                        <Eye className="w-4 h-4 text-muted" />
+                                                    </button>
+                                                    <button
+                                                        onClick={() => handleOpenEdit(persona)}
+                                                        className="p-2 hover:bg-primary/10 rounded-lg transition-colors"
+                                                        title="Editar"
+                                                    >
+                                                        <Edit className="w-4 h-4 text-muted" />
+                                                    </button>
+                                                    <button
+                                                        onClick={() => handleDelete(persona.id_persona)}
+                                                        className="p-2 hover:bg-red-500/10 rounded-lg transition-colors"
+                                                        title="Eliminar"
+                                                    >
+                                                        <Trash2 className="w-4 h-4 text-red-400" />
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {/* Pagination Info */}
+                    <div className="p-4 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div className="text-sm text-muted">
+                            Mostrando <span className="font-medium text-foreground">{(currentPage - 1) * itemsPerPage + 1}</span> a <span className="font-medium text-foreground">{Math.min(currentPage * itemsPerPage, filteredPersonas.length)}</span> de <span className="font-medium text-foreground">{filteredPersonas.length}</span> personas
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                            <button
+                                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                                disabled={currentPage === 1}
+                                className="px-3 py-1 border border-border rounded-lg text-sm hover:bg-primary/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                            >
+                                Anterior
+                            </button>
+
+                            <div className="flex items-center gap-1">
+                                {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                                    let p = i + 1;
+                                    if (totalPages > 5) {
+                                        if (currentPage > 3) p = currentPage - 2 + i;
+                                        if (p > totalPages) p = totalPages - (4 - i);
+                                    }
+                                    return (
+                                        <button
+                                            key={p}
+                                            onClick={() => setCurrentPage(p)}
+                                            className={`w-8 h-8 rounded-lg text-sm flex items-center justify-center transition-colors ${currentPage === p
+                                                ? 'bg-primary text-white'
+                                                : 'hover:bg-primary/10'
+                                                }`}
+                                        >
+                                            {p}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+
+                            <button
+                                onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                                disabled={currentPage === totalPages}
+                                className="px-3 py-1 border border-border rounded-lg text-sm hover:bg-primary/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                            >
+                                Siguiente
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
-                {/* Pagination Info */}
-                <div className="p-4 border-t border-border flex items-center justify-between">
-                    <p className="text-sm text-muted">
-                        Mostrando {filteredPersonas.length} de {personas.length} personas
-                    </p>
-                    {(filterEstado || filterGenero || filterRol || filterPais) && (
-                        <p className="text-sm text-primary">
-                            Filtros activos
-                        </p>
-                    )}
-                </div>
             </div>
 
             {/* Create/Edit Modal */}
@@ -1053,6 +1106,6 @@ export default function PersonasPage() {
                     </div>
                 </div>
             )}
-        </div>
+        </>
     );
 }

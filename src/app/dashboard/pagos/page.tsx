@@ -78,6 +78,10 @@ export default function PagosPage() {
     const [filterEstado, setFilterEstado] = useState('');
     const [filterMes, setFilterMes] = useState('');
 
+    // Pagination
+    const [currentPage, setCurrentPage] = useState(1);
+    const ITEMS_PER_PAGE = 15;
+
     // Modals
     const [showObligacionModal, setShowObligacionModal] = useState(false);
     const [showPagoModal, setShowPagoModal] = useState(false);
@@ -174,6 +178,18 @@ export default function PagosPage() {
         return matchSearch && matchEstado && matchMes;
     });
 
+    // Paginated data
+    const totalPages = Math.ceil(filteredObligaciones.length / ITEMS_PER_PAGE);
+    const paginatedObligaciones = filteredObligaciones.slice(
+        (currentPage - 1) * ITEMS_PER_PAGE,
+        currentPage * ITEMS_PER_PAGE
+    );
+
+    // Reset page when filters change
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [search, filterEstado, filterMes]);
+
     const handleOpenCreateObligacion = () => {
         const today = new Date();
         const nextMonth = new Date(today.getFullYear(), today.getMonth() + 1, 15);
@@ -243,6 +259,8 @@ export default function PagosPage() {
     const handleSubmitPago = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!selectedObligacion) return;
+        if (!confirm(`¿Confirmar pago de ${formatCurrency(pagoForm.monto)} para ${selectedObligacion.estudiante_nombre}?`)) return;
+
         setError('');
         setSaving(true);
 
@@ -422,7 +440,7 @@ export default function PagosPage() {
                                     </td>
                                 </tr>
                             ) : (
-                                filteredObligaciones.map((obligacion) => (
+                                paginatedObligaciones.map((obligacion) => (
                                     <tr key={obligacion.id_obligacion}>
                                         <td>
                                             <div>
@@ -471,8 +489,25 @@ export default function PagosPage() {
 
                 <div className="p-4 border-t border-border flex items-center justify-between">
                     <p className="text-sm text-muted">
-                        Mostrando {filteredObligaciones.length} de {obligaciones.length} obligaciones
+                        Mostrando {paginatedObligaciones.length} de {filteredObligaciones.length} obligaciones
                     </p>
+                    <div className="flex gap-2">
+                        <button
+                            onClick={() => setCurrentPage(p => Math.max(p - 1, 1))}
+                            disabled={currentPage === 1}
+                            className="btn-secondary text-sm disabled:opacity-50"
+                        >
+                            Anterior
+                        </button>
+                        <span className="flex items-center text-sm">{currentPage} / {totalPages || 1}</span>
+                        <button
+                            onClick={() => setCurrentPage(p => Math.min(p + 1, totalPages))}
+                            disabled={currentPage === totalPages || totalPages === 0}
+                            className="btn-secondary text-sm disabled:opacity-50"
+                        >
+                            Siguiente
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -607,8 +642,8 @@ export default function PagosPage() {
 
             {/* Register Pago Modal */}
             {showPagoModal && selectedObligacion && (
-                <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
-                    <div className="glass-card w-full max-w-lg animate-fadeIn">
+                <div className="fixed inset-0 bg-black/80 flex items-start justify-center z-50 p-4 pt-20 overflow-y-auto">
+                    <div className="glass-card w-full max-w-lg animate-fadeIn my-auto">
                         <div className="p-6 border-b border-border flex items-center justify-between">
                             <div>
                                 <h2 className="text-xl font-bold">Registrar Pago</h2>

@@ -1,114 +1,72 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDatabase } from '@/lib/db';
 
-// GET estado financiero del estudiante
 export async function GET(
     request: NextRequest,
     { params }: { params: { id: string } }
 ) {
     try {
         const db = getDatabase();
-        const { id } = params;
 
-        // Verificar que el estudiante existe
-        const estudiante = db.prepare('SELECT id_estudiante, codigo_estudiante FROM estudiantes WHERE id_estudiante = ?').get(id);
-        if (!estudiante) {
-            return NextResponse.json(
-                { error: 'Estudiante no encontrado' },
-                { status: 404 }
-            );
-        }
-
-        // Obtener obligaciones de pago
+        // Obligaciones
         const obligaciones = db.prepare(`
             SELECT 
                 o.id_obligacion,
+                c.nombre as concepto_nombre,
                 o.monto_original,
                 o.monto_pendiente,
                 o.fecha_vencimiento,
-                o.estado,
-                c.id_concepto,
-                c.nombre as concepto_nombre,
-                c.tipo as concepto_tipo
+                o.estado
             FROM obligaciones_pago o
-            INNER JOIN conceptos_pago c ON o.id_concepto = c.id_concepto
+            JOIN conceptos_pago c ON o.id_concepto = c.id_concepto
             WHERE o.id_estudiante = ?
-            ORDER BY o.fecha_vencimiento DESC
-        `).all(id);
+            ORDER BY o.fecha_vencimiento ASC
+        `).all(params.id);
 
-        // Obtener historial de pagos
+        // Pagos realizados
         const pagos = db.prepare(`
             SELECT 
-                p.id_pago,
                 p.monto,
                 p.fecha_pago,
                 p.metodo_pago,
-                o.id_obligacion,
-                c.nombre as concepto_nombre,
-                c.tipo as concepto_tipo
+                c.nombre as concepto_nombre
             FROM pagos p
-            INNER JOIN obligaciones_pago o ON p.id_obligacion = o.id_obligacion
-            INNER JOIN conceptos_pago c ON o.id_concepto = c.id_concepto
+            JOIN obligaciones_pago o ON p.id_obligacion = o.id_obligacion
+            JOIN conceptos_pago c ON o.id_concepto = c.id_concepto
             WHERE o.id_estudiante = ?
             ORDER BY p.fecha_pago DESC
-        `).all(id);
+        `).all(params.id);
 
-        // Calcular estadísticas
-        const totalObligaciones = obligaciones.length;
-        type Obligacion = { estado: string; monto_pendiente: number };
-        const obligacionesPendientes = (obligaciones as Obligacion[]).filter(o => o.estado === 'PENDIENTE');
-        const obligacionesVencidas = (obligaciones as Obligacion[]).filter(o => o.estado === 'VENCIDO');
-        const obligacionesPagadas = (obligaciones as Obligacion[]).filter(o => o.estado === 'PAGADO');
+        // Stats
+        const monto_pendiente = obligaciones.reduce((acc: number, curr: any) => acc + curr.monto_pendiente, 0);
+        const total_pagado = pagos.reduce((acc: number, curr: any) => acc + curr.monto, 0);
 
-        const montoPendiente = obligacionesPendientes.reduce((sum, o) => sum + o.monto_pendiente, 0);
-        const montoVencido = obligacionesVencidas.reduce((sum, o) => sum + o.monto_pendiente, 0);
-        const totalPagado = (pagos as { monto: number }[]).reduce((sum, p) => sum + p.monto, 0);
-
-        // Agrupar obligaciones por tipo de concepto
-        const porTipo: Record<string, { pendiente: number; vencido: number; pagado: number }> = {};
-        (obligaciones as { concepto_tipo: string; estado: string; monto_pendiente: number }[]).forEach(o => {
-            if (!porTipo[o.concepto_tipo]) {
-                porTipo[o.concepto_tipo] = { pendiente: 0, vencido: 0, pagado: 0 };
-            }
-            if (o.estado === 'PENDIENTE') porTipo[o.concepto_tipo].pendiente += o.monto_pendiente;
-            else if (o.estado === 'VENCIDO') porTipo[o.concepto_tipo].vencido += o.monto_pendiente;
-            else if (o.estado === 'PAGADO') porTipo[o.concepto_tipo].pagado += o.monto_pendiente;
+        const vencidos = obligaciones.filter((o: any) => {
+            return o.estado !== 'PAGADO' && new Date(o.fecha_vencimiento) < new Date();
         });
 
-        // Verificar próximos vencimientos (próximos 30 días)
-        const hoy = new Date();
-        const en30Dias = new Date(hoy.getTime() + 30 * 24 * 60 * 60 * 1000);
-        const proximosVencimientos = (obligaciones as { estado: string; fecha_vencimiento: string }[]).filter(o => {
-            if (o.estado !== 'PENDIENTE') return false;
-            const fechaVenc = new Date(o.fecha_vencimiento);
-            return fechaVenc >= hoy && fechaVenc <= en30Dias;
-        });
+        const monto_vencido = vencidos.reduce((acc: number, curr: any) => acc + curr.monto_pendiente, 0);
+        const deuda_total = monto_pendiente; // Simplification
 
         return NextResponse.json({
-            estudiante,
             obligaciones,
             pagos,
             estadisticas: {
-                total_obligaciones: totalObligaciones,
-                pendientes: obligacionesPendientes.length,
-                vencidas: obligacionesVencidas.length,
-                pagadas: obligacionesPagadas.length,
-                monto_pendiente: montoPendiente,
-                monto_vencido: montoVencido,
-                total_pagado: totalPagado,
-                deuda_total: montoPendiente + montoVencido,
-                por_tipo: porTipo
+                monto_pendiente,
+                monto_vencido,
+                total_pagado,
+                deuda_total
             },
             alertas: {
-                tiene_deuda_vencida: obligacionesVencidas.length > 0,
-                proximos_vencimientos: proximosVencimientos.length,
-                detalle_proximos: proximosVencimientos
+                tiene_deuda_vencida: vencidos.length > 0,
+                proximos_vencimientos: obligaciones.filter((o: any) => o.estado === 'PENDIENTE').length
             }
         });
+
     } catch (error) {
         console.error('Error fetching pagos:', error);
         return NextResponse.json(
-            { error: 'Error al obtener información de pagos' },
+            { error: 'Error al obtener pagos' },
             { status: 500 }
         );
     }

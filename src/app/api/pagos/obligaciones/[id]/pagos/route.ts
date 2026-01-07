@@ -8,7 +8,13 @@ export async function GET(
     try {
         const db = getDatabase();
         const pagos = db.prepare(`
-      SELECT * FROM pagos 
+      SELECT 
+        id_pago, 
+        id_obligacion, 
+        monto, 
+        fecha_pago, 
+        metodo_pago as medio_pago
+      FROM pagos 
       WHERE id_obligacion = ? 
       ORDER BY fecha_pago DESC
     `).all(params.id);
