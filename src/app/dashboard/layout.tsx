@@ -29,9 +29,12 @@ const menuItems = [
     { icon: LayoutDashboard, label: 'Dashboard', href: '/dashboard' },
     { icon: Users, label: 'Personas', href: '/dashboard/personas' },
     { icon: GraduationCap, label: 'Estudiantes', href: '/dashboard/estudiantes' },
+    { icon: BookOpen, label: 'Gestor Académico', href: '/dashboard/gestor' },
     { icon: Users, label: 'Docentes', href: '/dashboard/docentes' },
+    { icon: BookOpen, label: 'Matrículas', href: '/dashboard/matriculas' },
     { icon: BookOpen, label: 'Cursos', href: '/dashboard/cursos' },
     { icon: Calendar, label: 'Horarios', href: '/dashboard/horarios' },
+    { icon: Calendar, label: 'Asistencias', href: '/dashboard/asistencias' },
     { icon: CreditCard, label: 'Pagos', href: '/dashboard/pagos' },
     { icon: Settings, label: 'Configuración', href: '/dashboard/configuracion' },
 ];

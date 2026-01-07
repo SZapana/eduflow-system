@@ -154,6 +154,34 @@ for (const grado of createdGrados) {
   console.log(`✅ Sections A, B created for: ${grado.nombre}`);
 }
 
+// Create matriculas for students
+const createdStudents = db.prepare('SELECT id_estudiante FROM estudiantes').all();
+const createdSections = db.prepare(`
+  SELECT s.id_seccion, g.nombre as grado_nombre 
+  FROM secciones s 
+  JOIN grados g ON s.id_grado = g.id_grado 
+  WHERE s.codigo = 'A' 
+  ORDER BY g.orden
+`).all();
+
+// Distribute students across sections
+let sectionIndex = 0;
+for (const student of createdStudents) {
+  const section = createdSections[sectionIndex % createdSections.length];
+  const matriculaId = generateId('MAT');
+
+  db.prepare(`
+    INSERT INTO matriculas (id_matricula, id_estudiante, id_seccion, fecha_matricula, estado)
+    VALUES (?, ?, ?, date('now'), 'ACTIVA')
+  `).run(matriculaId, student.id_estudiante, section.id_seccion);
+
+  // Update student status
+  db.prepare(`UPDATE estudiantes SET estado = 'MATRICULADO' WHERE id_estudiante = ?`).run(student.id_estudiante);
+
+  sectionIndex++;
+}
+console.log(`✅ ${createdStudents.length} students enrolled in sections`);
+
 // Create ambientes
 const ambientes = [
   { nombre: 'Aula 101', tipo: 'AULA', capacidad: 30 },

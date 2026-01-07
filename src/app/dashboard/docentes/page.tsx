@@ -77,6 +77,8 @@ export default function DocentesPage() {
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
     const [isEditing, setIsEditing] = useState(false);
+    const [buscandoPersona, setBuscandoPersona] = useState(false);
+    const [personaEncontrada, setPersonaEncontrada] = useState<string | null>(null);
 
     useEffect(() => {
         fetchDocentes();
@@ -109,6 +111,57 @@ export default function DocentesPage() {
         }
     }
 
+    async function buscarPersona() {
+        if (!formData.numero_documento) {
+            setError('Ingrese un número de documento para buscar');
+            return;
+        }
+
+        setBuscandoPersona(true);
+        setError('');
+        setPersonaEncontrada(null);
+
+        try {
+            const res = await fetch(`/api/personas/buscar?tipo=${formData.tipo_documento}&numero=${formData.numero_documento}`);
+            const data = await res.json();
+
+            if (data.found && data.persona) {
+                if (data.roles.es_docente) {
+                    setError('Esta persona ya está registrada como docente');
+                    return;
+                }
+
+                setFormData(prev => ({
+                    ...prev,
+                    dni: data.persona.dni || '',
+                    apellidos: data.persona.apellidos,
+                    nombres: data.persona.nombres,
+                    fecha_nacimiento: data.persona.fecha_nacimiento || '',
+                    genero: data.persona.genero || '',
+                    telefono: data.persona.telefono || '',
+                    email: data.persona.email || '',
+                    direccion: data.persona.direccion || '',
+                    id_pais: data.persona.id_pais || 'PAIS-0001',
+                }));
+
+                const roles = [];
+                if (data.roles.es_estudiante) roles.push('Estudiante');
+                if (data.roles.es_apoderado) roles.push('Apoderado');
+
+                setPersonaEncontrada(
+                    `✓ Persona encontrada: ${data.persona.nombres} ${data.persona.apellidos}` +
+                    (roles.length > 0 ? ` (${roles.join(', ')})` : '')
+                );
+            } else {
+                setPersonaEncontrada('No se encontró persona con ese documento. Se creará una nueva.');
+            }
+        } catch {
+            setError('Error al buscar persona');
+        } finally {
+            setBuscandoPersona(false);
+        }
+    }
+
     // Get unique especialidades for filter
     const especialidades = Array.from(new Set(docentes.map(d => d.especialidad).filter(Boolean))) as string[];
 
@@ -131,6 +184,7 @@ export default function DocentesPage() {
         });
         setIsEditing(false);
         setError('');
+        setPersonaEncontrada(null);
         setShowModal(true);
     };
 
@@ -526,17 +580,39 @@ export default function DocentesPage() {
                                     </div>
                                     <div>
                                         <label className="block text-sm font-medium mb-2">Número de Documento *</label>
-                                        <input
-                                            type="text"
-                                            name="numero_documento"
-                                            value={formData.numero_documento}
-                                            onChange={handleChange}
-                                            className="input-field"
-                                            placeholder="Ingrese el número"
-                                            required
-                                        />
+                                        <div className="flex gap-2">
+                                            <input
+                                                type="text"
+                                                name="numero_documento"
+                                                value={formData.numero_documento}
+                                                onChange={handleChange}
+                                                className="input-field flex-1"
+                                                placeholder="Ingrese el número"
+                                                required
+                                            />
+                                            {!isEditing && (
+                                                <button
+                                                    type="button"
+                                                    onClick={buscarPersona}
+                                                    disabled={buscandoPersona}
+                                                    className="px-3 py-2 bg-primary/20 hover:bg-primary/30 rounded-lg transition-colors flex items-center gap-1"
+                                                    title="Buscar persona existente"
+                                                >
+                                                    {buscandoPersona ? (
+                                                        <div className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
+                                                    ) : (
+                                                        <Search className="w-4 h-4" />
+                                                    )}
+                                                </button>
+                                            )}
+                                        </div>
                                     </div>
                                 </div>
+                                {personaEncontrada && (
+                                    <div className={`mt-3 p-3 rounded-lg text-sm ${personaEncontrada.includes('✓') ? 'bg-green-500/10 text-green-400 border border-green-500/30' : 'bg-blue-500/10 text-blue-400 border border-blue-500/30'}`}>
+                                        {personaEncontrada}
+                                    </div>
+                                )}
                             </div>
 
                             {/* Datos Personales */}

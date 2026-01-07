@@ -31,6 +31,16 @@
       "static/chunks/main-app.js",
       "static/chunks/app/dashboard/docentes/page.js"
     ],
+    "/dashboard/matriculas/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/dashboard/matriculas/page.js"
+    ],
+    "/dashboard/personas/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/dashboard/personas/page.js"
+    ],
     "/dashboard/cursos/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
@@ -41,20 +51,25 @@
       "static/chunks/main-app.js",
       "static/chunks/app/dashboard/pagos/page.js"
     ],
-    "/dashboard/personas/page": [
+    "/dashboard/horarios/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/chunks/app/dashboard/personas/page.js"
+      "static/chunks/app/dashboard/horarios/page.js"
+    ],
+    "/dashboard/gestor/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/dashboard/gestor/page.js"
     ],
     "/dashboard/configuracion/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
       "static/chunks/app/dashboard/configuracion/page.js"
     ],
-    "/dashboard/horarios/page": [
+    "/dashboard/asistencias/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/chunks/app/dashboard/horarios/page.js"
+      "static/chunks/app/dashboard/asistencias/page.js"
     ]
   }
 }
