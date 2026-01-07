@@ -251,56 +251,16 @@ export default function EstudiantesPage() {
     async function fetchEstudianteDetails(id: string) {
         setLoadingTab(true);
         try {
-            // Fetch matriculas
-            const matriculasRes = await fetch(`/api/estudiantes/${id}/matriculas`);
-            if (matriculasRes.ok) {
-                setMatriculas(await matriculasRes.json());
-            }
-
-            // Fetch apoderados
-            const apoderadosRes = await fetch(`/api/estudiantes/${id}/apoderados`);
-            if (apoderadosRes.ok) {
-                setApoderados(await apoderadosRes.json());
-            }
-
-            // Fetch info migratoria
-            const migracionRes = await fetch(`/api/estudiantes/${id}/migracion`);
-            if (migracionRes.ok) {
-                setInfoMigratoria(await migracionRes.json());
-            } else {
-                setInfoMigratoria(null);
-            }
-
-            // Fetch horario
-            const horarioRes = await fetch(`/api/estudiantes/${id}/horario`);
-            if (horarioRes.ok) {
-                setHorarioData(await horarioRes.json());
-            } else {
-                setHorarioData(null);
-            }
-
-            // Fetch calificaciones
-            const calificacionesRes = await fetch(`/api/estudiantes/${id}/calificaciones`);
-            if (calificacionesRes.ok) {
-                setCalificacionesData(await calificacionesRes.json());
-            } else {
-                setCalificacionesData(null);
-            }
-
-            // Fetch asistencia
-            const asistenciaRes = await fetch(`/api/estudiantes/${id}/asistencia`);
-            if (asistenciaRes.ok) {
-                setAsistenciaData(await asistenciaRes.json());
-            } else {
-                setAsistenciaData(null);
-            }
-
-            // Fetch pagos
-            const pagosRes = await fetch(`/api/estudiantes/${id}/pagos`);
-            if (pagosRes.ok) {
-                setPagosData(await pagosRes.json());
-            } else {
-                setPagosData(null);
+            const res = await fetch(`/api/estudiantes/${id}/details-full`);
+            if (res.ok) {
+                const data = await res.json();
+                setMatriculas(data.matriculas);
+                setApoderados(data.apoderados);
+                setInfoMigratoria(data.infoMigratoria);
+                setHorarioData(data.horarioData);
+                setCalificacionesData(data.calificacionesData);
+                setAsistenciaData(data.asistenciaData);
+                setPagosData(data.pagosData);
             }
         } catch (error) {
             console.error('Error fetching details:', error);

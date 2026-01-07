@@ -527,8 +527,8 @@ export default function GestorEstudiantesPage() {
 
             {/* Modal Horario Visual */}
             {showHorarioModal && (
-                <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-                    <div className="glass-card w-full max-w-5xl animate-fadeIn">
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+                    <div className="glass-card w-full max-w-5xl animate-fadeIn relative flex flex-col max-h-[90vh]">
                         <div className="p-4 border-b border-border flex items-center justify-between">
                             <h2 className="font-semibold flex items-center gap-2">
                                 <Calendar className="w-5 h-5 text-primary" />
@@ -652,8 +652,8 @@ export default function GestorEstudiantesPage() {
 
             {/* Modal Detalle Estudiante */}
             {showEstudianteModal && selectedEstudiante && (
-                <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-                    <div className="glass-card w-full max-w-2xl animate-fadeIn">
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+                    <div className="glass-card w-full max-w-2xl animate-fadeIn relative flex flex-col max-h-[90vh] overflow-y-auto">
                         <div className="p-4 border-b border-border flex items-center justify-between">
                             <div>
                                 <h2 className="font-semibold">{selectedEstudiante.apellidos}, {selectedEstudiante.nombres}</h2>

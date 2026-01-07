@@ -305,216 +305,218 @@ export default function PagosPage() {
     };
 
     return (
-        <div className="space-y-6 animate-fadeIn">
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div>
-                    <h1 className="text-2xl font-bold mb-1 flex items-center gap-2">
-                        <DollarSign className="w-7 h-7 text-primary" />
-                        Gestión de Pagos
-                    </h1>
-                    <p className="text-muted">Control de pensiones y obligaciones de pago</p>
-                </div>
-                <button
-                    onClick={handleOpenCreateObligacion}
-                    className="btn-primary flex items-center gap-2"
-                >
-                    <Plus className="w-4 h-4" />
-                    Nueva Obligación
-                </button>
-            </div>
-
-            {/* Stats Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="glass-card p-4">
-                    <div className="flex items-center justify-between">
-                        <div>
-                            <p className="text-muted text-sm">Total Recaudado</p>
-                            <p className="text-2xl font-bold text-green-400">{formatCurrency(stats.totalRecaudado)}</p>
-                        </div>
-                        <div className="w-12 h-12 rounded-xl bg-green-500/20 flex items-center justify-center">
-                            <TrendingUp className="w-6 h-6 text-green-400" />
-                        </div>
+        <>
+            <div className="space-y-6 animate-fadeIn">
+                {/* Header */}
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                        <h1 className="text-2xl font-bold mb-1 flex items-center gap-2">
+                            <DollarSign className="w-7 h-7 text-primary" />
+                            Gestión de Pagos
+                        </h1>
+                        <p className="text-muted">Control de pensiones y obligaciones de pago</p>
                     </div>
-                </div>
-                <div className="glass-card p-4">
-                    <div className="flex items-center justify-between">
-                        <div>
-                            <p className="text-muted text-sm">Total Pendiente</p>
-                            <p className="text-2xl font-bold text-amber-400">{formatCurrency(stats.totalPendiente)}</p>
-                        </div>
-                        <div className="w-12 h-12 rounded-xl bg-amber-500/20 flex items-center justify-center">
-                            <Clock className="w-6 h-6 text-amber-400" />
-                        </div>
-                    </div>
-                </div>
-                <div className="glass-card p-4">
-                    <div className="flex items-center justify-between">
-                        <div>
-                            <p className="text-muted text-sm">Pagos Hoy</p>
-                            <p className="text-2xl font-bold">{stats.pagosHoy}</p>
-                        </div>
-                        <div className="w-12 h-12 rounded-xl bg-primary/20 flex items-center justify-center">
-                            <CreditCard className="w-6 h-6 text-primary" />
-                        </div>
-                    </div>
-                </div>
-                <div className="glass-card p-4">
-                    <div className="flex items-center justify-between">
-                        <div>
-                            <p className="text-muted text-sm">Índice Morosidad</p>
-                            <p className="text-2xl font-bold text-red-400">{stats.morosidad.toFixed(1)}%</p>
-                        </div>
-                        <div className="w-12 h-12 rounded-xl bg-red-500/20 flex items-center justify-center">
-                            <AlertTriangle className="w-6 h-6 text-red-400" />
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {/* Filters */}
-            <div className="glass-card p-4">
-                <div className="flex flex-col sm:flex-row gap-4">
-                    <div className="relative flex-1">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
-                        <input
-                            type="search"
-                            placeholder="Buscar por estudiante..."
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                            className="input-field input-with-icon w-full"
-                        />
-                    </div>
-                    <select
-                        value={filterEstado}
-                        onChange={(e) => setFilterEstado(e.target.value)}
-                        className="input-field w-full sm:w-40"
+                    <button
+                        onClick={handleOpenCreateObligacion}
+                        className="btn-primary flex items-center gap-2"
                     >
-                        <option value="">Todos los estados</option>
-                        <option value="PENDIENTE">Pendiente</option>
-                        <option value="PARCIAL">Parcial</option>
-                        <option value="PAGADO">Pagado</option>
-                        <option value="VENCIDO">Vencido</option>
-                    </select>
-                    <select
-                        value={filterMes}
-                        onChange={(e) => setFilterMes(e.target.value)}
-                        className="input-field w-full sm:w-40"
-                    >
-                        <option value="">Todos los meses</option>
-                        {meses.map((mes, i) => (
-                            <option key={i} value={i + 1}>{mes}</option>
-                        ))}
-                    </select>
+                        <Plus className="w-4 h-4" />
+                        Nueva Obligación
+                    </button>
                 </div>
-            </div>
 
-            {/* Table */}
-            <div className="glass-card overflow-hidden">
-                <div className="overflow-x-auto">
-                    <table className="data-table">
-                        <thead>
-                            <tr>
-                                <th>Estudiante</th>
-                                <th>Concepto</th>
-                                <th>Periodo</th>
-                                <th>Monto Total</th>
-                                <th>Pagado</th>
-                                <th>Pendiente</th>
-                                <th>Vencimiento</th>
-                                <th>Estado</th>
-                                <th>Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {loading ? (
+                {/* Stats Cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div className="glass-card p-4">
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <p className="text-muted text-sm">Total Recaudado</p>
+                                <p className="text-2xl font-bold text-green-400">{formatCurrency(stats.totalRecaudado)}</p>
+                            </div>
+                            <div className="w-12 h-12 rounded-xl bg-green-500/20 flex items-center justify-center">
+                                <TrendingUp className="w-6 h-6 text-green-400" />
+                            </div>
+                        </div>
+                    </div>
+                    <div className="glass-card p-4">
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <p className="text-muted text-sm">Total Pendiente</p>
+                                <p className="text-2xl font-bold text-amber-400">{formatCurrency(stats.totalPendiente)}</p>
+                            </div>
+                            <div className="w-12 h-12 rounded-xl bg-amber-500/20 flex items-center justify-center">
+                                <Clock className="w-6 h-6 text-amber-400" />
+                            </div>
+                        </div>
+                    </div>
+                    <div className="glass-card p-4">
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <p className="text-muted text-sm">Pagos Hoy</p>
+                                <p className="text-2xl font-bold">{stats.pagosHoy}</p>
+                            </div>
+                            <div className="w-12 h-12 rounded-xl bg-primary/20 flex items-center justify-center">
+                                <CreditCard className="w-6 h-6 text-primary" />
+                            </div>
+                        </div>
+                    </div>
+                    <div className="glass-card p-4">
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <p className="text-muted text-sm">Índice Morosidad</p>
+                                <p className="text-2xl font-bold text-red-400">{stats.morosidad.toFixed(1)}%</p>
+                            </div>
+                            <div className="w-12 h-12 rounded-xl bg-red-500/20 flex items-center justify-center">
+                                <AlertTriangle className="w-6 h-6 text-red-400" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Filters */}
+                <div className="glass-card p-4">
+                    <div className="flex flex-col sm:flex-row gap-4">
+                        <div className="relative flex-1">
+                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
+                            <input
+                                type="search"
+                                placeholder="Buscar por estudiante..."
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                className="input-field input-with-icon w-full"
+                            />
+                        </div>
+                        <select
+                            value={filterEstado}
+                            onChange={(e) => setFilterEstado(e.target.value)}
+                            className="input-field w-full sm:w-40"
+                        >
+                            <option value="">Todos los estados</option>
+                            <option value="PENDIENTE">Pendiente</option>
+                            <option value="PARCIAL">Parcial</option>
+                            <option value="PAGADO">Pagado</option>
+                            <option value="VENCIDO">Vencido</option>
+                        </select>
+                        <select
+                            value={filterMes}
+                            onChange={(e) => setFilterMes(e.target.value)}
+                            className="input-field w-full sm:w-40"
+                        >
+                            <option value="">Todos los meses</option>
+                            {meses.map((mes, i) => (
+                                <option key={i} value={i + 1}>{mes}</option>
+                            ))}
+                        </select>
+                    </div>
+                </div>
+
+                {/* Table */}
+                <div className="glass-card overflow-hidden">
+                    <div className="overflow-x-auto">
+                        <table className="data-table">
+                            <thead>
                                 <tr>
-                                    <td colSpan={9} className="text-center py-8">
-                                        <div className="w-8 h-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin mx-auto" />
-                                    </td>
+                                    <th>Estudiante</th>
+                                    <th>Concepto</th>
+                                    <th>Periodo</th>
+                                    <th>Monto Total</th>
+                                    <th>Pagado</th>
+                                    <th>Pendiente</th>
+                                    <th>Vencimiento</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
                                 </tr>
-                            ) : filteredObligaciones.length === 0 ? (
-                                <tr>
-                                    <td colSpan={9} className="text-center py-8 text-muted">
-                                        No se encontraron obligaciones de pago
-                                    </td>
-                                </tr>
-                            ) : (
-                                paginatedObligaciones.map((obligacion) => (
-                                    <tr key={obligacion.id_obligacion}>
-                                        <td>
-                                            <div>
-                                                <p className="font-medium">{obligacion.estudiante_nombre}</p>
-                                                <p className="text-xs text-muted">{obligacion.estudiante_codigo}</p>
-                                            </div>
-                                        </td>
-                                        <td>{obligacion.concepto_nombre}</td>
-                                        <td>
-                                            <span className="text-sm">{meses[obligacion.mes - 1]} {obligacion.ano_nombre}</span>
-                                        </td>
-                                        <td className="font-mono font-medium">{formatCurrency(obligacion.monto_total)}</td>
-                                        <td className="font-mono text-green-400">{formatCurrency(obligacion.monto_pagado)}</td>
-                                        <td className="font-mono text-amber-400">{formatCurrency(obligacion.monto_pendiente)}</td>
-                                        <td>
-                                            <span className="text-sm">{obligacion.fecha_vencimiento}</span>
-                                        </td>
-                                        <td>
-                                            <span className={`px-2 py-1 text-xs rounded-full ${getEstadoColor(obligacion.estado)}`}>
-                                                {obligacion.estado}
-                                            </span>
-                                        </td>
-                                        <td>
-                                            {obligacion.estado !== 'PAGADO' && (
-                                                <button
-                                                    onClick={() => handleOpenPago(obligacion)}
-                                                    className="px-3 py-1 text-sm bg-green-500/20 text-green-400 rounded-lg hover:bg-green-500/30 transition-colors flex items-center gap-1"
-                                                >
-                                                    <CreditCard className="w-4 h-4" />
-                                                    Pagar
-                                                </button>
-                                            )}
-                                            {obligacion.estado === 'PAGADO' && (
-                                                <span className="flex items-center gap-1 text-green-400 text-sm">
-                                                    <CheckCircle className="w-4 h-4" />
-                                                    Completado
-                                                </span>
-                                            )}
+                            </thead>
+                            <tbody>
+                                {loading ? (
+                                    <tr>
+                                        <td colSpan={9} className="text-center py-8">
+                                            <div className="w-8 h-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin mx-auto" />
                                         </td>
                                     </tr>
-                                ))
-                            )}
-                        </tbody>
-                    </table>
-                </div>
+                                ) : filteredObligaciones.length === 0 ? (
+                                    <tr>
+                                        <td colSpan={9} className="text-center py-8 text-muted">
+                                            No se encontraron obligaciones de pago
+                                        </td>
+                                    </tr>
+                                ) : (
+                                    paginatedObligaciones.map((obligacion) => (
+                                        <tr key={obligacion.id_obligacion}>
+                                            <td>
+                                                <div>
+                                                    <p className="font-medium">{obligacion.estudiante_nombre}</p>
+                                                    <p className="text-xs text-muted">{obligacion.estudiante_codigo}</p>
+                                                </div>
+                                            </td>
+                                            <td>{obligacion.concepto_nombre}</td>
+                                            <td>
+                                                <span className="text-sm">{meses[obligacion.mes - 1]} {obligacion.ano_nombre}</span>
+                                            </td>
+                                            <td className="font-mono font-medium">{formatCurrency(obligacion.monto_total)}</td>
+                                            <td className="font-mono text-green-400">{formatCurrency(obligacion.monto_pagado)}</td>
+                                            <td className="font-mono text-amber-400">{formatCurrency(obligacion.monto_pendiente)}</td>
+                                            <td>
+                                                <span className="text-sm">{obligacion.fecha_vencimiento}</span>
+                                            </td>
+                                            <td>
+                                                <span className={`px-2 py-1 text-xs rounded-full ${getEstadoColor(obligacion.estado)}`}>
+                                                    {obligacion.estado}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                {obligacion.estado !== 'PAGADO' && (
+                                                    <button
+                                                        onClick={() => handleOpenPago(obligacion)}
+                                                        className="px-3 py-1 text-sm bg-green-500/20 text-green-400 rounded-lg hover:bg-green-500/30 transition-colors flex items-center gap-1"
+                                                    >
+                                                        <CreditCard className="w-4 h-4" />
+                                                        Pagar
+                                                    </button>
+                                                )}
+                                                {obligacion.estado === 'PAGADO' && (
+                                                    <span className="flex items-center gap-1 text-green-400 text-sm">
+                                                        <CheckCircle className="w-4 h-4" />
+                                                        Completado
+                                                    </span>
+                                                )}
+                                            </td>
+                                        </tr>
+                                    ))
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
 
-                <div className="p-4 border-t border-border flex items-center justify-between">
-                    <p className="text-sm text-muted">
-                        Mostrando {paginatedObligaciones.length} de {filteredObligaciones.length} obligaciones
-                    </p>
-                    <div className="flex gap-2">
-                        <button
-                            onClick={() => setCurrentPage(p => Math.max(p - 1, 1))}
-                            disabled={currentPage === 1}
-                            className="btn-secondary text-sm disabled:opacity-50"
-                        >
-                            Anterior
-                        </button>
-                        <span className="flex items-center text-sm">{currentPage} / {totalPages || 1}</span>
-                        <button
-                            onClick={() => setCurrentPage(p => Math.min(p + 1, totalPages))}
-                            disabled={currentPage === totalPages || totalPages === 0}
-                            className="btn-secondary text-sm disabled:opacity-50"
-                        >
-                            Siguiente
-                        </button>
+                    <div className="p-4 border-t border-border flex items-center justify-between">
+                        <p className="text-sm text-muted">
+                            Mostrando {paginatedObligaciones.length} de {filteredObligaciones.length} obligaciones
+                        </p>
+                        <div className="flex gap-2">
+                            <button
+                                onClick={() => setCurrentPage(p => Math.max(p - 1, 1))}
+                                disabled={currentPage === 1}
+                                className="btn-secondary text-sm disabled:opacity-50"
+                            >
+                                Anterior
+                            </button>
+                            <span className="flex items-center text-sm">{currentPage} / {totalPages || 1}</span>
+                            <button
+                                onClick={() => setCurrentPage(p => Math.min(p + 1, totalPages))}
+                                disabled={currentPage === totalPages || totalPages === 0}
+                                className="btn-secondary text-sm disabled:opacity-50"
+                            >
+                                Siguiente
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
 
             {/* Create Obligacion Modal */}
             {showObligacionModal && (
-                <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
-                    <div className="glass-card w-full max-w-md animate-fadeIn">
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+                    <div className="glass-card w-full max-w-md animate-fadeIn relative flex flex-col max-h-[90vh] overflow-y-auto">
                         <div className="p-6 border-b border-border flex items-center justify-between">
                             <h2 className="text-xl font-bold">Nueva Obligación de Pago</h2>
                             <button
@@ -642,8 +644,8 @@ export default function PagosPage() {
 
             {/* Register Pago Modal */}
             {showPagoModal && selectedObligacion && (
-                <div className="fixed inset-0 bg-black/80 flex items-start justify-center z-50 p-4 pt-20 overflow-y-auto">
-                    <div className="glass-card w-full max-w-lg animate-fadeIn my-auto">
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+                    <div className="glass-card w-full max-w-lg animate-fadeIn relative flex flex-col max-h-[90vh] overflow-y-auto">
                         <div className="p-6 border-b border-border flex items-center justify-between">
                             <div>
                                 <h2 className="text-xl font-bold">Registrar Pago</h2>
@@ -774,6 +776,6 @@ export default function PagosPage() {
                     </div>
                 </div>
             )}
-        </div>
+        </>
     );
 }

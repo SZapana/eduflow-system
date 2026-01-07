@@ -68,28 +68,8 @@ export async function POST(request: NextRequest) {
             // Reutilizar persona existente
             personaId = existingPersona.id_persona;
         } else {
-            // Crear nueva persona
+            // Crear nueva persona ID
             personaId = generateId('PER');
-
-            db.prepare(`
-                INSERT INTO personas (
-                    id_persona, dni, tipo_documento, numero_documento, id_pais,
-                    apellidos, nombres, fecha_nacimiento, genero, telefono, email, direccion
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            `).run(
-                personaId,
-                data.dni || null,
-                data.tipo_documento || 'DNI',
-                data.numero_documento,
-                data.id_pais || 'PAIS-0001',
-                data.apellidos,
-                data.nombres,
-                data.fecha_nacimiento || null,
-                data.genero || null,
-                data.telefono || null,
-                data.email || null,
-                data.direccion || null
-            );
         }
 
         // Check for duplicate docente code
@@ -104,13 +84,41 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        // Create docente with persona (new or existing)
+        // Create docente ID
         const docenteId = generateId('DOC');
 
-        db.prepare(`
-            INSERT INTO docentes (id_docente, id_persona, codigo_docente, especialidad, estado)
-            VALUES (?, ?, ?, ?, 'ACTIVO')
-        `).run(docenteId, personaId, data.codigo_docente, data.especialidad || null);
+        // Transaction for atomicity
+        const transaction = db.transaction(() => {
+            if (!existingPersona) {
+                // Crear nueva persona
+                db.prepare(`
+                    INSERT INTO personas (
+                        id_persona, dni, tipo_documento, numero_documento, id_pais,
+                        apellidos, nombres, fecha_nacimiento, genero, telefono, email, direccion
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                `).run(
+                    personaId,
+                    data.dni || null,
+                    data.tipo_documento || 'DNI',
+                    data.numero_documento,
+                    data.id_pais || 'PAIS-0001',
+                    data.apellidos,
+                    data.nombres,
+                    data.fecha_nacimiento || null,
+                    data.genero || null,
+                    data.telefono || null,
+                    data.email || null,
+                    data.direccion || null
+                );
+            }
+
+            db.prepare(`
+                INSERT INTO docentes (id_docente, id_persona, codigo_docente, especialidad, estado)
+                VALUES (?, ?, ?, ?, 'ACTIVO')
+            `).run(docenteId, personaId, data.codigo_docente, data.especialidad || null);
+        });
+
+        transaction();
 
         const docente = db.prepare(`
             SELECT d.*, p.nombres, p.apellidos, p.numero_documento

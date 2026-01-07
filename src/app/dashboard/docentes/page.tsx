@@ -292,232 +292,234 @@ export default function DocentesPage() {
     };
 
     return (
-        <div className="space-y-6 animate-fadeIn">
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div>
-                    <h1 className="text-2xl font-bold mb-1 flex items-center gap-2">
-                        <Users className="w-7 h-7 text-primary" />
-                        Gestión de Docentes
-                    </h1>
-                    <p className="text-muted">Administración del personal docente</p>
-                </div>
-                <button
-                    onClick={handleOpenCreate}
-                    className="btn-primary flex items-center gap-2"
-                >
-                    <Plus className="w-4 h-4" />
-                    Nuevo Docente
-                </button>
-            </div>
-
-            {/* Stats Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="glass-card p-4 flex items-center justify-between">
+        <>
+            <div className="space-y-6 animate-fadeIn">
+                {/* Header */}
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <div>
-                        <p className="text-muted text-sm">Total Docentes</p>
-                        <p className="text-2xl font-bold">{stats.total}</p>
+                        <h1 className="text-2xl font-bold mb-1 flex items-center gap-2">
+                            <Users className="w-7 h-7 text-primary" />
+                            Gestión de Docentes
+                        </h1>
+                        <p className="text-muted">Administración del personal docente</p>
                     </div>
-                    <Users className="w-8 h-8 text-primary/50" />
-                </div>
-                <div className="glass-card p-4 flex items-center justify-between">
-                    <div>
-                        <p className="text-muted text-sm">Activos</p>
-                        <p className="text-2xl font-bold text-green-400">{stats.activos}</p>
-                    </div>
-                    <GraduationCap className="w-8 h-8 text-green-400/50" />
-                </div>
-                <div className="glass-card p-4 flex items-center justify-between">
-                    <div>
-                        <p className="text-muted text-sm">Inactivos</p>
-                        <p className="text-2xl font-bold text-amber-400">{stats.inactivos}</p>
-                    </div>
-                    <User className="w-8 h-8 text-amber-400/50" />
-                </div>
-            </div>
-
-            {/* Search & Filters */}
-            <div className="glass-card p-4">
-                <div className="flex flex-col sm:flex-row gap-4">
-                    <div className="relative flex-1">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
-                        <input
-                            type="search"
-                            placeholder="Buscar por nombre, código, documento o especialidad..."
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                            className="input-field input-with-icon w-full"
-                        />
-                    </div>
-                    <select
-                        value={filterEstado}
-                        onChange={(e) => setFilterEstado(e.target.value)}
-                        className="input-field w-full sm:w-40"
+                    <button
+                        onClick={handleOpenCreate}
+                        className="btn-primary flex items-center gap-2"
                     >
-                        <option value="">Todos los estados</option>
-                        <option value="ACTIVO">Activo</option>
-                        <option value="INACTIVO">Inactivo</option>
-                    </select>
-                    <select
-                        value={filterEspecialidad}
-                        onChange={(e) => setFilterEspecialidad(e.target.value)}
-                        className="input-field w-full sm:w-48"
-                    >
-                        <option value="">Todas las especialidades</option>
-                        {especialidades.map(esp => (
-                            <option key={esp} value={esp!}>{esp}</option>
-                        ))}
-                    </select>
+                        <Plus className="w-4 h-4" />
+                        Nuevo Docente
+                    </button>
                 </div>
-            </div>
 
-            {/* Table */}
-            <div className="glass-card overflow-hidden">
-                <div className="overflow-x-auto">
-                    <table className="data-table">
-                        <thead>
-                            <tr>
-                                <th>Código</th>
-                                <th>Nombre Completo</th>
-                                <th>Documento</th>
-                                <th>Especialidad</th>
-                                <th>Contacto</th>
-                                <th>Nacionalidad</th>
-                                <th>Estado</th>
-                                <th>Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {loading ? (
+                {/* Stats Cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div className="glass-card p-4 flex items-center justify-between">
+                        <div>
+                            <p className="text-muted text-sm">Total Docentes</p>
+                            <p className="text-2xl font-bold">{stats.total}</p>
+                        </div>
+                        <Users className="w-8 h-8 text-primary/50" />
+                    </div>
+                    <div className="glass-card p-4 flex items-center justify-between">
+                        <div>
+                            <p className="text-muted text-sm">Activos</p>
+                            <p className="text-2xl font-bold text-green-400">{stats.activos}</p>
+                        </div>
+                        <GraduationCap className="w-8 h-8 text-green-400/50" />
+                    </div>
+                    <div className="glass-card p-4 flex items-center justify-between">
+                        <div>
+                            <p className="text-muted text-sm">Inactivos</p>
+                            <p className="text-2xl font-bold text-amber-400">{stats.inactivos}</p>
+                        </div>
+                        <User className="w-8 h-8 text-amber-400/50" />
+                    </div>
+                </div>
+
+                {/* Search & Filters */}
+                <div className="glass-card p-4">
+                    <div className="flex flex-col sm:flex-row gap-4">
+                        <div className="relative flex-1">
+                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
+                            <input
+                                type="search"
+                                placeholder="Buscar por nombre, código, documento o especialidad..."
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                className="input-field input-with-icon w-full"
+                            />
+                        </div>
+                        <select
+                            value={filterEstado}
+                            onChange={(e) => setFilterEstado(e.target.value)}
+                            className="input-field w-full sm:w-40"
+                        >
+                            <option value="">Todos los estados</option>
+                            <option value="ACTIVO">Activo</option>
+                            <option value="INACTIVO">Inactivo</option>
+                        </select>
+                        <select
+                            value={filterEspecialidad}
+                            onChange={(e) => setFilterEspecialidad(e.target.value)}
+                            className="input-field w-full sm:w-48"
+                        >
+                            <option value="">Todas las especialidades</option>
+                            {especialidades.map(esp => (
+                                <option key={esp} value={esp!}>{esp}</option>
+                            ))}
+                        </select>
+                    </div>
+                </div>
+
+                {/* Table */}
+                <div className="glass-card overflow-hidden">
+                    <div className="overflow-x-auto">
+                        <table className="data-table">
+                            <thead>
                                 <tr>
-                                    <td colSpan={8} className="text-center py-8">
-                                        <div className="w-8 h-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin mx-auto" />
-                                    </td>
+                                    <th>Código</th>
+                                    <th>Nombre Completo</th>
+                                    <th>Documento</th>
+                                    <th>Especialidad</th>
+                                    <th>Contacto</th>
+                                    <th>Nacionalidad</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
                                 </tr>
-                            ) : filteredDocentes.length === 0 ? (
-                                <tr>
-                                    <td colSpan={8} className="text-center py-8 text-muted">
-                                        No se encontraron docentes
-                                    </td>
-                                </tr>
-                            ) : (
-                                filteredDocentes.map((docente) => (
-                                    <tr key={docente.id_docente}>
-                                        <td>
-                                            <span className="font-mono text-sm text-primary">
-                                                {docente.codigo_docente}
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <div className="flex items-center gap-3">
-                                                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-cyan-500/20 to-teal-500/20 flex items-center justify-center">
-                                                    <span className="text-sm font-bold">
-                                                        {docente.nombres.charAt(0)}{docente.apellidos.charAt(0)}
-                                                    </span>
-                                                </div>
-                                                <div>
-                                                    <p className="font-medium">{docente.apellidos}, {docente.nombres}</p>
-                                                    <p className="text-xs text-muted">
-                                                        {docente.fecha_nacimiento ? calcularEdad(docente.fecha_nacimiento) : 'Edad no registrada'}
-                                                        {docente.genero && ` • ${docente.genero === 'M' ? 'Masculino' : 'Femenino'}`}
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div className="flex items-center gap-2">
-                                                <FileText className="w-4 h-4 text-muted" />
-                                                <div>
-                                                    <p className="text-sm font-medium">{docente.numero_documento}</p>
-                                                    <p className="text-xs text-muted">{docente.tipo_documento}</p>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <span className="px-2 py-1 text-xs rounded-full bg-primary/20 text-primary">
-                                                {docente.especialidad || 'Sin especialidad'}
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <div className="space-y-1">
-                                                {docente.email && (
-                                                    <p className="text-xs flex items-center gap-1">
-                                                        <Mail className="w-3 h-3" /> {docente.email}
-                                                    </p>
-                                                )}
-                                                {docente.telefono && (
-                                                    <p className="text-xs flex items-center gap-1">
-                                                        <Phone className="w-3 h-3" /> {docente.telefono}
-                                                    </p>
-                                                )}
-                                                {!docente.email && !docente.telefono && (
-                                                    <span className="text-xs text-muted">Sin contacto</span>
-                                                )}
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <span className="text-sm">
-                                                {docente.nacionalidad || docente.pais_nombre || 'N/A'}
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <span className={`px-2 py-1 text-xs rounded-full ${docente.estado === 'ACTIVO'
-                                                ? 'bg-green-500/20 text-green-400'
-                                                : 'bg-amber-500/20 text-amber-400'
-                                                }`}>
-                                                {docente.estado}
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <div className="flex items-center gap-1">
-                                                <button
-                                                    onClick={() => handleOpenView(docente)}
-                                                    className="p-2 hover:bg-primary/10 rounded-lg transition-colors"
-                                                    title="Ver detalles"
-                                                >
-                                                    <Eye className="w-4 h-4 text-muted" />
-                                                </button>
-                                                <button
-                                                    onClick={() => handleOpenEdit(docente)}
-                                                    className="p-2 hover:bg-primary/10 rounded-lg transition-colors"
-                                                    title="Editar"
-                                                >
-                                                    <Edit className="w-4 h-4 text-muted" />
-                                                </button>
-                                                <button
-                                                    onClick={() => handleDelete(docente.id_docente)}
-                                                    className="p-2 hover:bg-red-500/10 rounded-lg transition-colors"
-                                                    title="Eliminar"
-                                                >
-                                                    <Trash2 className="w-4 h-4 text-red-400" />
-                                                </button>
-                                            </div>
+                            </thead>
+                            <tbody>
+                                {loading ? (
+                                    <tr>
+                                        <td colSpan={8} className="text-center py-8">
+                                            <div className="w-8 h-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin mx-auto" />
                                         </td>
                                     </tr>
-                                ))
-                            )}
-                        </tbody>
-                    </table>
-                </div>
+                                ) : filteredDocentes.length === 0 ? (
+                                    <tr>
+                                        <td colSpan={8} className="text-center py-8 text-muted">
+                                            No se encontraron docentes
+                                        </td>
+                                    </tr>
+                                ) : (
+                                    filteredDocentes.map((docente) => (
+                                        <tr key={docente.id_docente}>
+                                            <td>
+                                                <span className="font-mono text-sm text-primary">
+                                                    {docente.codigo_docente}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div className="flex items-center gap-3">
+                                                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-cyan-500/20 to-teal-500/20 flex items-center justify-center">
+                                                        <span className="text-sm font-bold">
+                                                            {docente.nombres.charAt(0)}{docente.apellidos.charAt(0)}
+                                                        </span>
+                                                    </div>
+                                                    <div>
+                                                        <p className="font-medium">{docente.apellidos}, {docente.nombres}</p>
+                                                        <p className="text-xs text-muted">
+                                                            {docente.fecha_nacimiento ? calcularEdad(docente.fecha_nacimiento) : 'Edad no registrada'}
+                                                            {docente.genero && ` • ${docente.genero === 'M' ? 'Masculino' : 'Femenino'}`}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div className="flex items-center gap-2">
+                                                    <FileText className="w-4 h-4 text-muted" />
+                                                    <div>
+                                                        <p className="text-sm font-medium">{docente.numero_documento}</p>
+                                                        <p className="text-xs text-muted">{docente.tipo_documento}</p>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span className="px-2 py-1 text-xs rounded-full bg-primary/20 text-primary">
+                                                    {docente.especialidad || 'Sin especialidad'}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div className="space-y-1">
+                                                    {docente.email && (
+                                                        <p className="text-xs flex items-center gap-1">
+                                                            <Mail className="w-3 h-3" /> {docente.email}
+                                                        </p>
+                                                    )}
+                                                    {docente.telefono && (
+                                                        <p className="text-xs flex items-center gap-1">
+                                                            <Phone className="w-3 h-3" /> {docente.telefono}
+                                                        </p>
+                                                    )}
+                                                    {!docente.email && !docente.telefono && (
+                                                        <span className="text-xs text-muted">Sin contacto</span>
+                                                    )}
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span className="text-sm">
+                                                    {docente.nacionalidad || docente.pais_nombre || 'N/A'}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span className={`px-2 py-1 text-xs rounded-full ${docente.estado === 'ACTIVO'
+                                                    ? 'bg-green-500/20 text-green-400'
+                                                    : 'bg-amber-500/20 text-amber-400'
+                                                    }`}>
+                                                    {docente.estado}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div className="flex items-center gap-1">
+                                                    <button
+                                                        onClick={() => handleOpenView(docente)}
+                                                        className="p-2 hover:bg-primary/10 rounded-lg transition-colors"
+                                                        title="Ver detalles"
+                                                    >
+                                                        <Eye className="w-4 h-4 text-muted" />
+                                                    </button>
+                                                    <button
+                                                        onClick={() => handleOpenEdit(docente)}
+                                                        className="p-2 hover:bg-primary/10 rounded-lg transition-colors"
+                                                        title="Editar"
+                                                    >
+                                                        <Edit className="w-4 h-4 text-muted" />
+                                                    </button>
+                                                    <button
+                                                        onClick={() => handleDelete(docente.id_docente)}
+                                                        className="p-2 hover:bg-red-500/10 rounded-lg transition-colors"
+                                                        title="Eliminar"
+                                                    >
+                                                        <Trash2 className="w-4 h-4 text-red-400" />
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
 
-                <div className="p-4 border-t border-border flex items-center justify-between">
-                    <p className="text-sm text-muted">
-                        Mostrando {filteredDocentes.length} de {docentes.length} docentes
-                    </p>
+                    <div className="p-4 border-t border-border flex items-center justify-between">
+                        <p className="text-sm text-muted">
+                            Mostrando {filteredDocentes.length} de {docentes.length} docentes
+                        </p>
+                    </div>
                 </div>
             </div>
 
             {/* Create/Edit Modal */}
             {showModal && (
-                <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
-                    <div className="glass-card w-full max-w-3xl max-h-[90vh] overflow-y-auto animate-fadeIn">
-                        <div className="p-6 border-b border-border flex items-center justify-between sticky top-0 bg-background/90 backdrop-blur-sm">
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+                    <div className="glass-card w-full max-w-3xl max-h-[90vh] overflow-y-auto animate-fadeIn relative flex flex-col">
+                        <div className="p-6 border-b border-border flex items-center justify-between bg-background/95 backdrop-blur sticky top-0 z-10">
                             <h2 className="text-xl font-bold">
                                 {isEditing ? 'Editar Docente' : 'Nuevo Docente'}
                             </h2>
                             <button
                                 onClick={() => setShowModal(false)}
-                                className="p-2 hover:bg-primary/10 rounded-lg"
+                                className="p-2 hover:bg-primary/10 rounded-lg transition-colors"
                             >
                                 <X className="w-5 h-5" />
                             </button>
@@ -762,104 +764,92 @@ export default function DocentesPage() {
 
             {/* View Detail Modal */}
             {showViewModal && selectedDocente && (
-                <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
-                    <div className="glass-card w-full max-w-2xl max-h-[90vh] overflow-y-auto animate-fadeIn">
-                        <div className="p-6 border-b border-border flex items-center justify-between sticky top-0 bg-background/90 backdrop-blur-sm">
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+                    <div className="glass-card w-full max-w-2xl max-h-[90vh] overflow-y-auto animate-fadeIn relative flex flex-col">
+                        <div className="p-6 border-b border-border flex items-center justify-between bg-background/95 backdrop-blur sticky top-0 z-10">
                             <h2 className="text-xl font-bold">Detalle de Docente</h2>
                             <button
                                 onClick={() => setShowViewModal(false)}
-                                className="p-2 hover:bg-primary/10 rounded-lg"
+                                className="p-2 hover:bg-primary/10 rounded-lg transition-colors"
                             >
                                 <X className="w-5 h-5" />
                             </button>
                         </div>
 
-                        {/* Docente Header */}
-                        <div className="p-6 border-b border-border">
-                            <div className="flex items-center gap-4">
-                                <div className="w-20 h-20 rounded-full bg-gradient-to-br from-cyan-500 to-teal-600 flex items-center justify-center">
-                                    <span className="text-2xl text-white font-bold">
+                        <div className="p-6 space-y-6">
+                            <div className="flex items-center gap-4 p-4 glass-card bg-primary/5">
+                                <div className="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center text-primary">
+                                    <span className="text-2xl font-bold">
                                         {selectedDocente.nombres.charAt(0)}{selectedDocente.apellidos.charAt(0)}
                                     </span>
                                 </div>
-                                <div className="flex-1">
-                                    <h3 className="text-xl font-bold">{selectedDocente.nombres} {selectedDocente.apellidos}</h3>
-                                    <p className="text-primary font-mono">{selectedDocente.codigo_docente}</p>
-                                    <div className="flex items-center gap-2 mt-2">
-                                        <span className={`px-2 py-1 text-xs rounded-full ${selectedDocente.estado === 'ACTIVO'
-                                            ? 'bg-green-500/20 text-green-400'
-                                            : 'bg-amber-500/20 text-amber-400'
-                                            }`}>
-                                            {selectedDocente.estado}
-                                        </span>
-                                        {selectedDocente.especialidad && (
-                                            <span className="px-2 py-1 text-xs rounded-full bg-primary/20 text-primary">
-                                                {selectedDocente.especialidad}
-                                            </span>
-                                        )}
-                                    </div>
+                                <div>
+                                    <h3 className="text-xl font-bold">{selectedDocente.apellidos}, {selectedDocente.nombres}</h3>
+                                    <p className="text-muted">{selectedDocente.codigo_docente} • {selectedDocente.especialidad}</p>
                                 </div>
-                            </div>
-                        </div>
-
-                        {/* Docente Info */}
-                        <div className="p-6 space-y-6">
-                            {/* Información Personal */}
-                            <div>
-                                <h4 className="font-semibold text-primary mb-3 flex items-center gap-2">
-                                    <User className="w-4 h-4" />
-                                    Información Personal
-                                </h4>
-                                <div className="grid grid-cols-2 gap-4">
-                                    <div>
-                                        <p className="text-xs text-muted">Documento</p>
-                                        <p className="font-medium">{selectedDocente.tipo_documento}: {selectedDocente.numero_documento}</p>
-                                    </div>
-                                    <div>
-                                        <p className="text-xs text-muted">Fecha de Nacimiento</p>
-                                        <p className="font-medium">
-                                            {selectedDocente.fecha_nacimiento || 'No registrada'}
-                                            {selectedDocente.fecha_nacimiento && ` (${calcularEdad(selectedDocente.fecha_nacimiento)})`}
-                                        </p>
-                                    </div>
-                                    <div>
-                                        <p className="text-xs text-muted">Género</p>
-                                        <p className="font-medium">
-                                            {selectedDocente.genero === 'M' ? 'Masculino' : selectedDocente.genero === 'F' ? 'Femenino' : 'No especificado'}
-                                        </p>
-                                    </div>
-                                    <div>
-                                        <p className="text-xs text-muted">Nacionalidad</p>
-                                        <p className="font-medium">{selectedDocente.nacionalidad || selectedDocente.pais_nombre || 'N/A'}</p>
-                                    </div>
+                                <div className="ml-auto">
+                                    <span className={`px-3 py-1 text-sm rounded-full ${selectedDocente.estado === 'ACTIVO'
+                                        ? 'bg-green-500/20 text-green-400'
+                                        : 'bg-amber-500/20 text-amber-400'
+                                        }`}>
+                                        {selectedDocente.estado}
+                                    </span>
                                 </div>
                             </div>
 
-                            {/* Contacto */}
-                            <div>
-                                <h4 className="font-semibold text-primary mb-3 flex items-center gap-2">
-                                    <Phone className="w-4 h-4" />
-                                    Datos de Contacto
-                                </h4>
-                                <div className="grid grid-cols-2 gap-4">
-                                    <div>
-                                        <p className="text-xs text-muted">Teléfono</p>
-                                        <p className="font-medium">{selectedDocente.telefono || 'No registrado'}</p>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <h4 className="text-sm font-semibold text-primary mb-3 flex items-center gap-2">
+                                        <FileText className="w-4 h-4" /> Identificación
+                                    </h4>
+                                    <div className="space-y-2 text-sm">
+                                        <div className="flex justify-between border-b border-border/50 pb-1">
+                                            <span className="text-muted">Tipo Documento:</span>
+                                            <span>{selectedDocente.tipo_documento}</span>
+                                        </div>
+                                        <div className="flex justify-between border-b border-border/50 pb-1">
+                                            <span className="text-muted">N° Documento:</span>
+                                            <span>{selectedDocente.numero_documento}</span>
+                                        </div>
+                                        <div className="flex justify-between border-b border-border/50 pb-1">
+                                            <span className="text-muted">Nacionalidad:</span>
+                                            <span>{selectedDocente.nacionalidad || selectedDocente.pais_nombre || '-'}</span>
+                                        </div>
+                                        <div className="flex justify-between border-b border-border/50 pb-1">
+                                            <span className="text-muted">Fecha Nacimiento:</span>
+                                            <span>{selectedDocente.fecha_nacimiento || '-'}</span>
+                                        </div>
+                                        <div className="flex justify-between pb-1">
+                                            <span className="text-muted">Género:</span>
+                                            <span>{selectedDocente.genero === 'M' ? 'Masculino' : 'Femenino'}</span>
+                                        </div>
                                     </div>
-                                    <div>
-                                        <p className="text-xs text-muted">Email</p>
-                                        <p className="font-medium">{selectedDocente.email || 'No registrado'}</p>
-                                    </div>
-                                    <div className="col-span-2">
-                                        <p className="text-xs text-muted">Dirección</p>
-                                        <p className="font-medium">{selectedDocente.direccion || 'No registrada'}</p>
+                                </div>
+
+                                <div>
+                                    <h4 className="text-sm font-semibold text-primary mb-3 flex items-center gap-2">
+                                        <Phone className="w-4 h-4" /> Contacto
+                                    </h4>
+                                    <div className="space-y-2 text-sm">
+                                        <div className="flex justify-between border-b border-border/50 pb-1">
+                                            <span className="text-muted">Email:</span>
+                                            <span>{selectedDocente.email || '-'}</span>
+                                        </div>
+                                        <div className="flex justify-between border-b border-border/50 pb-1">
+                                            <span className="text-muted">Teléfono:</span>
+                                            <span>{selectedDocente.telefono || '-'}</span>
+                                        </div>
+                                        <div className="flex flex-col gap-1 pb-1">
+                                            <span className="text-muted">Dirección:</span>
+                                            <span>{selectedDocente.direccion || '-'}</span>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
 
                             {/* Registro */}
                             <div>
-                                <h4 className="font-semibold text-primary mb-3 flex items-center gap-2">
+                                <h4 className="text-sm font-semibold text-primary mb-3 flex items-center gap-2">
                                     <Calendar className="w-4 h-4" />
                                     Información de Registro
                                 </h4>
@@ -891,6 +881,6 @@ export default function DocentesPage() {
                     </div>
                 </div>
             )}
-        </div>
+        </>
     );
 }
