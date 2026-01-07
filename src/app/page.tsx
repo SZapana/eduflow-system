@@ -65,12 +65,12 @@ export default function LoginPage() {
                             Usuario
                         </label>
                         <div className="relative">
-                            <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
+                            <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
                             <input
                                 type="text"
                                 value={username}
                                 onChange={(e) => setUsername(e.target.value)}
-                                className="input-field pl-10"
+                                className="input-field input-with-icon"
                                 placeholder="Ingrese su usuario"
                                 required
                             />
@@ -82,12 +82,12 @@ export default function LoginPage() {
                             Contraseña
                         </label>
                         <div className="relative">
-                            <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
+                            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
                             <input
                                 type="password"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
-                                className="input-field pl-10"
+                                className="input-field input-with-icon"
                                 placeholder="Ingrese su contraseña"
                                 required
                             />

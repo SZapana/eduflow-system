@@ -285,8 +285,8 @@ export default function AsistenciasPage() {
                 <button
                     onClick={() => setActiveTab('consultar')}
                     className={`px-4 py-2 rounded-lg font-medium transition-colors flex items-center gap-2 ${activeTab === 'consultar'
-                            ? 'bg-primary text-white'
-                            : 'bg-primary/10 hover:bg-primary/20'
+                        ? 'bg-primary text-white'
+                        : 'bg-primary/10 hover:bg-primary/20'
                         }`}
                 >
                     <Search className="w-4 h-4" />
@@ -295,8 +295,8 @@ export default function AsistenciasPage() {
                 <button
                     onClick={() => setActiveTab('registrar')}
                     className={`px-4 py-2 rounded-lg font-medium transition-colors flex items-center gap-2 ${activeTab === 'registrar'
-                            ? 'bg-green-600 text-white'
-                            : 'bg-green-600/10 hover:bg-green-600/20 text-green-400'
+                        ? 'bg-green-600 text-white'
+                        : 'bg-green-600/10 hover:bg-green-600/20 text-green-400'
                         }`}
                 >
                     <Plus className="w-4 h-4" />
@@ -368,7 +368,7 @@ export default function AsistenciasPage() {
                                         placeholder="Buscar estudiante..."
                                         value={search}
                                         onChange={e => setSearch(e.target.value)}
-                                        className="input-field pl-10 w-full"
+                                        className="input-field input-with-icon w-full"
                                     />
                                 </div>
                             </div>
@@ -611,8 +611,8 @@ export default function AsistenciasPage() {
                                                                 key={estado}
                                                                 onClick={() => setEstadoEstudiante(ea.estudiante.id_estudiante, estado)}
                                                                 className={`p-2 rounded-lg transition-all ${ea.estado === estado
-                                                                        ? getEstadoStyle(estado) + ' scale-110'
-                                                                        : 'hover:bg-gray-500/10'
+                                                                    ? getEstadoStyle(estado) + ' scale-110'
+                                                                    : 'hover:bg-gray-500/10'
                                                                     }`}
                                                                 title={estado}
                                                             >

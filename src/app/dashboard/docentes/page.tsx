@@ -346,7 +346,7 @@ export default function DocentesPage() {
                             placeholder="Buscar por nombre, código, documento o especialidad..."
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            className="input-field pl-10 w-full"
+                            className="input-field input-with-icon w-full"
                         />
                     </div>
                     <select

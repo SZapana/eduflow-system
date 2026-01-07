@@ -157,7 +157,7 @@ export default function DashboardLayout({
                             <input
                                 type="search"
                                 placeholder="Buscar..."
-                                className="input-field pl-10 w-64"
+                                className="input-field input-with-icon w-64"
                             />
                         </div>
                     </div>

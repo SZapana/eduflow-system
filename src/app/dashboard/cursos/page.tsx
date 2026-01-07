@@ -353,7 +353,7 @@ export default function CursosPage() {
                             placeholder="Buscar cursos..."
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            className="input-field pl-10 w-full"
+                            className="input-field input-with-icon w-full"
                         />
                     </div>
                     <select
@@ -696,13 +696,13 @@ export default function CursosPage() {
                                             <label
                                                 key={grado.id_grado}
                                                 className={`flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-colors ${selectedGrados.includes(grado.id_grado)
-                                                        ? 'bg-primary/20 border border-primary/50'
-                                                        : 'bg-secondary/50 border border-transparent hover:bg-secondary'
+                                                    ? 'bg-primary/20 border border-primary/50'
+                                                    : 'bg-secondary/50 border border-transparent hover:bg-secondary'
                                                     }`}
                                             >
                                                 <div className={`w-5 h-5 rounded border-2 flex items-center justify-center ${selectedGrados.includes(grado.id_grado)
-                                                        ? 'border-primary bg-primary'
-                                                        : 'border-muted'
+                                                    ? 'border-primary bg-primary'
+                                                    : 'border-muted'
                                                     }`}>
                                                     {selectedGrados.includes(grado.id_grado) && (
                                                         <Check className="w-3 h-3 text-white" />

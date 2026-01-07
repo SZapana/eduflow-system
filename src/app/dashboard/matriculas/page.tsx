@@ -337,7 +337,7 @@ export default function MatriculasPage() {
                                 placeholder="Buscar..."
                                 value={search}
                                 onChange={e => setSearch(e.target.value)}
-                                className="input-field pl-10 w-full"
+                                className="input-field input-with-icon w-full"
                             />
                         </div>
                     </div>

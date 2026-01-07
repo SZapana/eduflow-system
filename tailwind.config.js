@@ -8,17 +8,33 @@ module.exports = {
     theme: {
         extend: {
             colors: {
-                background: '#0a0a1a',
-                foreground: '#e4e4f7',
-                card: 'rgba(20, 20, 40, 0.7)',
+                // New Natural Green Palette
+                background: '#0d1117',
+                foreground: '#e6edf3',
+                card: 'rgba(22, 27, 34, 0.85)',
                 primary: {
-                    DEFAULT: '#8b5cf6',
+                    DEFAULT: '#77A975',
+                    light: '#8fbd8d',
+                    dark: '#5f8a5d',
                     foreground: '#ffffff',
                 },
-                secondary: '#1e1e3f',
-                accent: '#06b6d4',
-                muted: '#3f3f5f',
-                border: 'rgba(139, 92, 246, 0.2)',
+                secondary: {
+                    DEFAULT: '#161b22',
+                    light: '#21262d',
+                },
+                accent: {
+                    DEFAULT: '#75A9A7',
+                    light: '#8fc0be',
+                },
+                muted: {
+                    DEFAULT: '#8b949e',
+                    foreground: '#c9d1d9',
+                },
+                border: 'rgba(119, 169, 117, 0.25)',
+                success: '#77A975',
+                warning: '#d29922',
+                error: '#f85149',
+                info: '#75A9A7',
             },
             borderRadius: {
                 lg: '12px',
@@ -28,8 +44,13 @@ module.exports = {
                 sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
             },
             animation: {
-                'fade-in': 'fadeIn 0.5s ease forwards',
-                'pulse-glow': 'pulse-glow 2s ease-in-out infinite',
+                'fade-in': 'fadeIn 0.4s ease forwards',
+                'slide-in': 'slideIn 0.3s ease forwards',
+                'pulse-glow': 'pulse-glow 2.5s ease-in-out infinite',
+            },
+            boxShadow: {
+                'glow': '0 4px 20px rgba(119, 169, 117, 0.35)',
+                'glow-lg': '0 8px 30px rgba(119, 169, 117, 0.5)',
             },
         },
     },
